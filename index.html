@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Évasion de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful block-world adventure for Years 5 to 7 French
+   IDEA: a snowy voxel village where each cabin is a locked escape room
+   PICTURE: night sky, square snowflakes, grass-snow blocks, lit cabins with pixel sprites
+   COLOUR+TYPE: night navy, snow white, grass green, gold keys; Press Start 2P titles, VT323 body
+   LAYOUT: HUD with key slots and timer, village map, room overlay, recipe book below */
+:root{color-scheme:dark;--ink:#f4f7fb;--gold:#f5c518;--grey:#c6c6c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0d1530;color:var(--ink);font:22px/1.25 VT323,ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.btn{cursor:pointer;background:#8b8b8b;color:#fff;text-shadow:2px 2px 0 #333;border:3px solid #000;box-shadow:inset 3px 3px 0 #c6c6c6,inset -3px -3px 0 #555;min-height:48px;padding:6px 16px;font-size:22px}
+.btn:hover{background:#8e9ad8}.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:disabled{cursor:default}.btn.go{background:#3f8f2b}.btn.ok{background:#2e9e3a}.btn.no{background:#b52a2a}
+[hidden]{display:none!important}
+svg.sp{shape-rendering:crispEdges;display:block}
+.panel{background:var(--grey);color:#1b1b1b;border:3px solid #000;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{background:#3e3e3e;border-bottom:4px solid #000;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px)}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slots{display:flex;gap:4px}
+.slot{width:52px;height:52px;background:#8b8b8b;border:2px solid #000;box-shadow:inset 3px 3px 0 #555,inset -3px -3px 0 #c6c6c6;display:grid;place-items:center;position:relative}
+.slot svg{width:34px;height:34px}.slot b{position:absolute;right:3px;bottom:1px;font:13px "Press Start 2P",monospace;color:#fff;text-shadow:2px 2px 0 #000}
+select{background:#1b1b1b;border:3px solid #000;min-height:48px;padding:0 8px;font-size:22px}
+#clk{font:18px "Press Start 2P",monospace;min-width:6.5ch;text-align:center}#clk.out{color:#ff6b6b}
+</style>
+<header class="hud">
+  <div class="grp"><span>Clés :</span><div class="slots" id="slots"></div></div>
+  <div class="grp">
+    <label for="mins">Chrono</label>
+    <select id="mins"><option value="10">10 min</option><option value="15">15 min</option><option value="20" selected>20 min</option><option value="30">30 min</option></select>
+    <button class="btn" id="tgo">Lancer</button><b id="clk">--:--</b>
+    <button class="btn" id="snd" aria-pressed="true">Son : oui</button>
+    <button class="btn" id="rs">Nouvelle partie</button>
+  </div>
+</header>
+
+<style>
+.scene{position:relative;overflow:hidden;background:linear-gradient(#0d1530,#24386e 70%,#3a5596)}
+.in{position:relative;z-index:1;padding:clamp(24px,4vw,48px) max(5vw,16px) 0;max-width:calc(1240px + 10vw);margin:0 auto}
+.moon{position:absolute;right:8vw;top:28px;width:56px;height:56px;background:#f4f0c8;box-shadow:inset -12px -12px 0 #d6d09c}
+.fl{position:absolute;top:-10px;width:6px;height:6px;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(760px)}}
+h1{font-size:clamp(20px,4vw,40px);margin:0 0 14px;text-shadow:4px 4px 0 #000;color:#fff;text-wrap:balance}
+.intro{max-width:62ch;margin:0 0 30px;font-size:24px}.intro small{display:block;color:#b9c8f0;font-size:20px;margin-top:4px}
+.village{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 18px;align-items:end}
+.cab{all:unset;cursor:pointer;display:flex;flex-direction:column;position:relative;text-align:center;padding:0 8px}
+.cab:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.roof{height:30px;margin:0 -8px;background:linear-gradient(#fff 0 10px,#dfe9f5 10px 13px,#9b2b22 13px);border:3px solid #000}
+.wall{background:repeating-linear-gradient(#a0703c 0 12px,#7d5228 12px 15px);border:3px solid #000;border-top:0;padding:10px 8px 14px;display:grid;gap:10px;justify-items:center}
+.plq{background:var(--grey);color:#1b1b1b;border:2px solid #000;padding:5px 6px;font-size:19px;line-height:1.05;width:100%}
+.plq b{font:11px "Press Start 2P",monospace;display:block;margin-bottom:4px}.plq small{display:block;color:#444;font-size:17px;margin-top:2px}
+.win{width:80px;height:80px;background:#ffe39a;border:4px solid #3a2410;display:grid;place-items:center;box-shadow:0 0 24px #ffd25a88}
+.win svg{width:58px;height:58px}.cab:hover .win{background:#fff3c6}.cab.done .win{background:#bff0b0;box-shadow:0 0 24px #7dff6a88}
+.badge{position:absolute;top:-14px;right:0;width:46px;height:46px;background:#3e3e3e;border:3px solid #000;display:grid;place-items:center}
+.badge svg{width:30px;height:30px}
+.gate .roof{background:linear-gradient(#fff 0 10px,#dfe9f5 10px 13px,#5b5b5b 13px)}
+.gate .wall{background:#7b7b7b;background-image:linear-gradient(#0004 2px,transparent 2px),linear-gradient(90deg,#0004 2px,transparent 2px);background-size:24px 24px}
+.gate .win{background:#2b1a0d;height:100px;box-shadow:none}.gate.open .win{background:#ffe39a}
+.ground{position:relative;z-index:1;height:72px;margin-top:-3px;background:linear-gradient(#fff 0 14px,#dfe9f5 14px 20px,transparent 20px),repeating-linear-gradient(90deg,#0000 0 46px,#0003 46px 48px),linear-gradient(#7a5232,#5e3d22)}
+.jump{color:#fff;font-size:20px}
+</style>
+<section class="scene" aria-label="La carte du village">
+  <div class="moon"></div><div id="snow"></div>
+  <div class="in">
+    <h1>L'Évasion de Noël</h1>
+    <p class="intro">Tu es enfermé·e dans le village du Père Noël ! Ouvre les cinq cabanes, gagne les cinq clés et note leurs chiffres. Ensuite, échappe-toi par la grande porte.
+      <small>You're locked in Father Christmas's village. Clear all five cabins in any order, collect five keys and write down their digits, then escape through the gate. Three hearts per cabin.</small></p>
+    <div class="village" id="village"></div>
+  </div>
+  <div class="ground"></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;background:#000a;display:grid;place-items:center;padding:12px;overflow:auto}.ov[hidden]{display:none}
+.rm{width:min(780px,100%);padding:18px 20px 20px;max-height:calc(100vh - 24px);overflow:auto}
+.rh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.rh h2{font-size:clamp(12px,2.4vw,16px);margin:0;flex:1 1 220px}
+#hp{display:flex;gap:2px}#hp svg{width:30px;height:30px}
+.bar{height:12px;background:#555;border:2px solid #000;margin:12px 0}.bar i{display:block;height:100%;background:#5ad15a;transition:width .3s}
+.qp{font-size:26px;margin:6px 0 10px}.qp small{display:block;font-size:19px;color:#444}
+.sent{font-size:30px;margin-top:8px;background:#fff;border:2px solid #000;padding:8px 12px}.sent b{color:#8a5d00;background:#ffe9a0;font-weight:400}
+.lst{font-size:26px;margin-top:6px}
+.letter{display:block;font-size:26px;background:#fffbe8;border:2px dashed #555;padding:8px 12px;margin:8px 0}
+.pics{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0 14px}
+.pics svg{width:76px;height:76px;background:#8b8b8b;border:2px solid #000;padding:6px}.pics svg.big{width:128px;height:128px;padding:10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{font-size:26px;min-height:62px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.opt svg{width:46px;height:46px}
+.tf{display:flex;gap:10px;flex-wrap:wrap}
+.tf input{flex:1 1 220px;font:28px VT323,monospace;padding:6px 10px;border:3px solid #000;background:#1b1b1b;color:#fff;min-height:52px}
+.tf input:focus-visible{outline:3px solid var(--gold)}input.code{letter-spacing:.5em;font-size:36px;flex:0 1 240px}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ak{min-height:44px;min-width:44px;padding:2px 8px}
+#fb p{margin:10px 0}.good{color:#1d7a1d;font-size:28px}.bad{color:#a11d1d;font-size:24px}.ex{color:#333}
+.rf{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+.hintbox{margin-top:12px;background:#fff;border:2px solid #000;padding:10px 12px;font-size:20px}
+.won{text-align:center}.won svg.huge{width:128px;height:128px;margin:0 auto}.won h3{font-size:18px}
+.dig{font:30px "Press Start 2P",monospace;color:#8a5d00}
+.line,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:66px;padding:8px;border:2px solid #000;margin:8px 0}.line{background:#fff}.pool{background:#8b8b8b}
+.blk{all:unset;cursor:pointer;padding:6px 12px 8px;font-size:24px;color:#fff;text-shadow:2px 2px 0 #000;background:linear-gradient(#6cc04a 0 8px,#7a5232 8px);border:3px solid #000;min-height:40px}
+.blk:focus-visible{outline:3px solid var(--gold)}
+.trio{display:flex;justify-content:center;gap:12px}.trio svg{width:80px;height:80px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.shk{animation:shake .25s 2}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}.sent{font-size:26px}}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="panel rm" role="dialog" aria-modal="true" aria-labelledby="rt">
+    <div class="rh"><h2 id="rt"></h2><div id="hp" aria-label="Cœurs"></div><button class="btn" id="bk">◀ Carte</button></div>
+    <div class="bar"><i id="pg"></i></div>
+    <div id="qa"></div>
+    <div class="rf" id="rf"><button class="btn" id="hb">Indice</button><span id="qn"></span></div>
+    <div id="hint" class="hintbox" hidden></div>
+  </div>
+</div>
+
+<style>
+.book{padding:clamp(28px,4vw,56px) max(5vw,16px);background:repeating-linear-gradient(#4a3220 0 40px,#3f2a1a 40px 43px)}
+.book h2{font-size:clamp(14px,2.4vw,20px);color:#fff;text-shadow:3px 3px 0 #000;max-width:1240px;margin:0 auto 6px}
+.book>p{max-width:1240px;margin:0 auto 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;max-width:1240px;margin:0 auto}
+.card{padding:14px 16px 16px}.card h3{font-size:12px;margin:0 0 10px}.card p{margin:8px 0}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.vi{display:grid;grid-template-columns:36px 1fr;gap:0 8px;align-items:center;font-size:20px;line-height:1}.vi svg{width:36px;height:36px;grid-row:span 2}.vi small{color:#555;font-size:17px}
+table.t{border-collapse:collapse;width:100%;font-size:21px}.t td,.t th{border:2px solid #000;padding:3px 8px;text-align:left;background:#fff}.t th{background:#6b6b6b;color:#fff;font-weight:400}
+.card ul{margin:6px 0;padding-left:20px}
+</style>
+<section class="book" id="book">
+  <h2>Le Livre de recettes</h2>
+  <p>Every word and rule the cabins test. The same cards open as hints inside each cabin.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PAL={k:"#1b1b1b",w:"#f4f7fb",r:"#d12b2b",g:"#4caf3a",y:"#f5c518",b:"#8b5a2b",B:"#5b3a1a",o:"#e8812a",c:"#7fd3f0",l:"#2f6fd6",p:"#ec5fa4",P:"#a83279",s:"#f2c29b",x:"#9e9e9e",X:"#4f4f4f"};
+const SP={
+bonhomme:"..kkkk..|.kkkkkk.|..wwww..|..kwwk..|..wwow..|.rrrrrr.|.wwwwww.|..wwww..",
+etoile:"...yy...|...yy...|yyyyyyyy|.yyyyyy.|..yyyy..|.yy..yy.|yy....yy|........",
+sapin:"...yy...|...gg...|..gggg..|.ggrggg.|..gggg..|.ggggyg.|gggggggg|...bb...",
+chaussette:"..wwww..|..rrrr..|..rwrr..|..rrrr..|..rrwr..|rrrrrr..|rrrrrr..|.rrrr...",
+cadeaux:"..y..y..|...yy...|rrryyrrr|rrryyrrr|yyyyyyyy|rrryyrrr|rrryyrrr|rrryyrrr",
+renne:"b.b..b.b|.bb..bb.|..bbbb..|..kbbk..|..bbbb..|..brrb..|..bbbb..|..b..b..",
+traineau:"r.......|rr......|rrr..rrr|rrrrrrrr|rrrrrrr.|.y...y..|yyyyyyyy|........",
+pere:"...rr...|..rrrr.w|.wwwwww.|.ssssss.|.skssks.|.wwwwww.|..wwww..|...ww...",
+boule:"...yy...|...xx...|..llll..|.lwllll.|.llllll.|.llllll.|..llll..|........",
+lutins:"...gg...|..gggg..|.ggggggy|.ssssss.|.skssks.|.ssrrss.|..gggg..|..g..g..",
+appareil:"........|.xx.....|XXXXXXXX|XxxkkxxX|XxkcckxX|XxkcckxX|XxxkkxxX|XXXXXXXX",
+velo:"........|.....kk.|.xxxxx..|..x..x..|.kkx.kk.|k..kk..k|k..kk..k|.kk..kk.",
+ballon:"..kkkk..|.kwwwwk.|kwwkkwwk|kwkkkkwk|kwwkkwwk|kwwwwwwk|.kwwwwk.|..kkkk..",
+jeu:"........|........|.XXXXXX.|XXXXXXXX|XwXXXXrX|wwwXXrXr|XwXXXXrX|XX....XX",
+sac:"...pp...|..p..p..|..p..p..|pppppppp|pPPPPPPp|pppyyppp|pppppppp|pppppppp",
+nounours:"bb....bb|bbbbbbbb|.bkbbkb.|.bbBBbb.|..bbbb..|bbbbbbbb|.bbbbbb.|.bb..bb.",
+portable:"..XXXX..|..XccX..|..XccX..|..XccX..|..XccX..|..XXXX..|..XwXX..|..XXXX..",
+skate:"........|........|........|.oooooo.|oooooooo|.X....X.|.kk..kk.|........",
+livre:"........|.lllllw.|.lyyylw.|.lllllw.|.lllllw.|.lllllw.|.lllllw.|..wwwww.",
+montre:"..bbbb..|.xxxxxx.|.xwwkwx.|.xwwkwx.|.xwwkkx.|.xwwwwx.|.xxxxxx.|..bbbb..",
+key:"........|.yyy....|y...y...|y...yyyy|y...y.yy|.yyy..y.|........|........",
+heart:".rr.rr..|rrrrrrr.|rwrrrrr.|rrrrrrr.|.rrrrr..|..rrr...|...r....|........",
+heartE:".XX.XX..|XXXXXXX.|XXXXXXX.|XXXXXXX.|.XXXXX..|..XXX...|...X....|........",
+lock:"..xxxx..|.x....x.|.x....x.|yyyyyyyy|yyykkyyy|yyykkyyy|yyyyyyyy|........"};
+function sp(k,c="",rc={}){let r="";SP[k].split("|").forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!==".")r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${rc[ch]||PAL[ch]}"/>`}));return `<svg class="sp ${c}" viewBox="0 0 8 8" aria-hidden="true">${r}</svg>`}
+
+const XMAS=[["le bonhomme de neige","the snowman","bonhomme"],["les lutins","the elves","lutins"],["le traîneau","the sleigh","traineau"],["la chaussette","the stocking","chaussette"],["la boule","the bauble","boule"],["l'étoile","the star","etoile"],["le Père Noël","Father Christmas","pere"],["les cadeaux","the presents","cadeaux"],["le renne","the reindeer","renne"],["le sapin","the Christmas tree","sapin"]].map(([fr,en,s])=>({fr,en,s}));
+const GIFTS=[["un appareil photo","a camera","appareil"],["un vélo","a bike","velo"],["un ballon","a ball","ballon"],["un jeu vidéo","a video game","jeu"],["un sac à main","a handbag","sac"],["un nounours","a teddy bear","nounours"],["un portable","a mobile phone","portable"],["un skate","a skateboard","skate"],["un livre","a book","livre"],["une montre","a watch","montre"]].map(([fr,en,s])=>({fr,en,s}));
+const GEND=[["sapin","un","sapin"],["étoile","une","etoile"],["chaussette","une","chaussette"],["boule","une","boule"],["traîneau","un","traineau"],["renne","un","renne"],["montre","une","montre"],["vélo","un","velo"],["livre","un","livre"],["bonhomme de neige","un","bonhomme"],["skate","un","skate"]];
+const PR=["je","tu","il","elle","nous","vous","ils","elles"];
+const PRON=[["<b>Le Père Noël</b> est fatigué.","il"],["<b>La chaussette</b> est rouge.","elle"],["<b>Les lutins</b> chantent.","ils"],["<b>Les boules</b> sont bleues.","elles"],["<b>Le renne et la boule</b> sont dans le traîneau.","ils","Masculine + feminine together = ils."],["<b>Toi et moi</b> décorons le sapin.","nous","Toi et moi = you and me = we."],["<b>Toi et le renne</b> portez les cadeaux.","vous","More than one 'you' = vous."],["<b>Mon ami et moi</b> aimons Noël.","nous"],["To your friend: « <u>____</u> aimes le skate ? »","tu","tu = you, for one friend or family member."],["About yourself: « <u>____</u> cherche mes cadeaux. »","je"],["<b>L'étoile</b> brille sur le sapin.","elle"],["<b>Le sapin</b> est grand.","il"],["<b>Les cadeaux</b> sont sous le sapin.","ils"],["<b>Les étoiles</b> sont jaunes.","elles"],["Politely, to Father Christmas: « <u>____</u> êtes très gentil ! »","vous","vous = polite 'you' for one adult, or 'you' for a group."],["<b>Les lutins et les boules</b> sont verts.","ils","One masculine word in the group makes it ils."]];
+const VERBS=[["décorer","le sapin","to decorate the tree"],["chanter","des chants de Noël","to sing carols"],["donner","des cadeaux","to give presents"],["porter","un pull de Noël","to wear a Christmas jumper"],["manger","la bûche de Noël","to eat the Yule log"],["jouer","au ballon","to play ball"],["regarder","l'étoile","to look at the star"],["aimer","la neige","to love the snow"],["chercher","la chaussette","to look for the stocking"],["trouver","un nounours","to find a teddy"],["écouter","la radio","to listen to the radio"]];
+const SUBJ=[["je"],["tu"],["il","elle","le renne","le Père Noël","mon ami"],["nous"],["vous"],["ils","elles","les lutins","les rennes"]];
+const END=["e","es","e","ons","ez","ent"];
+const AV=["ai","as","a","avons","avez","ont"],ET=["suis","es","est","sommes","êtes","sont"];
+const AE=[["Je ___ un lutin.","e",0,"I am an elf."],["Tu ___ un nouveau vélo !","a",1,"You have a new bike!"],["Tu ___ très gentil.","e",1,"You are very kind."],["Le Père Noël ___ fatigué.","e",2,"Father Christmas is tired."],["Elle ___ un sac à main rose.","a",2,"She has a pink handbag."],["Le renne ___ un nez rouge.","a",2,"The reindeer has a red nose."],["Nous ___ des cadeaux.","a",3,"We have presents."],["Nous ___ dans l'atelier.","e",3,"We are in the workshop."],["Vous ___ un appareil photo ?","a",4,"Do you have a camera?"],["Vous ___ prêts ?","e",4,"Are you ready?"],["Les rennes ___ rapides.","e",5,"The reindeer are fast."],["Les lutins ___ un traîneau rouge.","a",5,"The elves have a red sleigh."],["L'étoile ___ jaune.","e",2,"The star is yellow."],["Ils ___ froid.","a",5,"They are cold. French says 'they have cold': avoir froid."]];
+const SENT=[["The elves decorate the tree and they are happy.",["Les lutins","décorent","le sapin","et","ils","sont","contents"]],["We have presents for Father Christmas.",["Nous","avons","des cadeaux","pour","le Père Noël"]],["You (friend) sing and the reindeer has a new ball.",["Tu","chantes","et","le renne","a","un nouveau","ballon"]],["She looks at the star and I am happy.",["Elle","regarde","l'étoile","et","je","suis","content"]]];
+const ROOMS=[["Le Sapin magique","Christmas words","sapin","#5ad15a"],["L'Atelier des cadeaux","Presents","cadeaux","#4fc3f7"],["La Cabane des lutins","Personal pronouns","lutins","#ec5fa4"],["Le Garage du traîneau","-er verbs","traineau","#e8812a"],["L'Écurie des rennes","avoir & être","renne","#b388ff"]];
+const ACC=["é","è","ê","à","â","ç","î","ô","û","ë"];
+
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").trim();
+const low=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").trim();
+const strip=s=>s.replace(/^(le |la |les |l'|un |une )/i,"");
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return String(t/60|0).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+
+const mc=(p,pic,opts,a,show,ex)=>({p,pic,t:"mc",o:opts.map(x=>typeof x==="string"?{h:x,v:x}:x),a,show,ex});
+const vocMC=(list,it)=>mc("Comment dit-on en français ?<small>What is this in French?</small>",sp(it.s,"big"),shuf([it,...pick(list.filter(x=>x!==it),3)]).map(x=>x.fr),it.fr,it.fr,it.en);
+const vocTy=it=>({p:"Écris le mot en français.<small>Type the French word. The le/la/un/une is optional.</small>",pic:sp(it.s,"big"),t:"type",acc:[it.fr,strip(it.fr)],show:it.fr,ex:it.en});
+function missing(list){const four=pick(list,4),m=four[Math.random()*4|0];return mc(`Qu'est-ce qui manque ?<small>Which word has no picture?</small><div class="lst">${four.map(x=>x.fr).join(" • ")}</div>`,four.filter(x=>x!==m).map(x=>sp(x.s)).join(""),four.map(x=>x.fr),m.fr,m.fr,m.en)}
+function gender(){const [n,a,s]=pick(GEND,1)[0];return mc(`Un ou une ?<div class="sent"><u>____</u> ${n}</div>`,sp(s,"big"),["un","une"],a,`${a} ${n}`,a==="une"?"Feminine word: une.":"Masculine word: un.")}
+function wish(){const [a,b]=pick(GIFTS,2),rest=shuf(GIFTS.filter(x=>x!==a&&x!==b));const pr=[[a,b],[a,rest[0]],[rest[1],b],[rest[2],rest[3]]];const v=p=>p.map(x=>x.s).join("+");
+  return mc(`Lis la lettre. Quels cadeaux ?<small>Read the letter. Which presents?</small><span class="letter">Cher Père Noël,<br>Comme cadeaux de Noël, je voudrais ${a.fr} et ${b.fr}.<br>Merci beaucoup !</span>`,"",shuf(pr).map(p=>({h:sp(p[0].s)+sp(p[1].s),v:v(p)})),v([a,b]),`${a.fr} + ${b.fr}`,`${a.en} and ${b.en}`)}
+
+const GEN=[
+()=>{const g=pick(XMAS,4);return[vocMC(XMAS,g[0]),vocMC(XMAS,g[1]),missing(XMAS),missing(XMAS),vocTy(g[2]),vocTy(g[3])]},
+()=>{const g=pick(GIFTS,4);return[vocMC(GIFTS,g[0]),vocMC(GIFTS,g[1]),gender(),wish(),vocTy(g[2]),vocTy(g[3])]},
+()=>pick(PRON,6).map(([p,a,tip])=>mc(`Quel pronom ?<small>Which pronoun replaces the gold words, or fills the gap?</small><div class="sent">${p}</div>`,"",shuf([a,...pick(PR.filter(x=>x!==a),3)]),a,a,tip||"")),
+()=>{const vs=pick(VERBS,6);return shuf([0,1,2,3,4,5]).map((c,k)=>{const [inf,obj,en]=vs[k],sub=pick(SUBJ[c],1)[0],vow=/^[aeéiouh]/.test(inf);let f=inf.slice(0,-2)+END[c];if(inf==="manger"&&c===3)f="mangeons";
+  const sj=c===0&&vow?"J'":cap(sub)+" ";return{p:`Conjugue le verbe.<small>Write the correct form of the verb in brackets.</small><div class="sent">${sj}<u>____</u> <i>(${inf})</i> ${obj}.</div>`,t:"type",acc:[f,(c===0&&vow?"j'":sub+" ")+f],show:`${sj}${f} ${obj}.`,ex:`${inf} = ${en}.`+(f==="mangeons"?" Watch out: nous mangeons keeps the e.":"")}})},
+()=>pick(AE,6).map(([s,v,i,en])=>{const same=v==="a"?AV:ET,a=same[i],oth=(v==="a"?ET:AV)[i];return mc(`Avoir ou être ?<small>Choose the right verb form.</small><div class="sent">${s.replace("___","<u>____</u>")}</div>`,"",shuf([a,oth,...pick(same.filter(x=>x!==a),2)]),a,s.replace("___",a),en+(s.startsWith("Je")&&v==="e"?" (avoir would be j'ai, never je ai.)":""))})];
+
+const vgrid=l=>`<div class="vg">${l.map(x=>`<div class="vi">${sp(x.s)}<b>${x.fr}</b><small>${x.en}</small></div>`).join("")}</div>`;
+const HINT=[
+`<h3>Joyeux Noël</h3>${vgrid(XMAS)}`,
+`<h3>Cadeaux de Noël</h3>${vgrid(GIFTS)}<p>Une montre is the only feminine gift on the sheet. Je voudrais… = I would like…</p>`,
+`<h3>Les pronoms</h3><table class="t"><tr><td>je</td><td>I</td><td>nous</td><td>we</td></tr><tr><td>tu</td><td>you (one friend)</td><td>vous</td><td>you (polite, or a group)</td></tr><tr><td>il</td><td>he / it (m.)</td><td>ils</td><td>they (m. or mixed)</td></tr><tr><td>elle</td><td>she / it (f.)</td><td>elles</td><td>they (all f.)</td></tr></table><p>Le renne et la boule → ils. One masculine word makes the group ils.</p>`,
+`<h3>Les verbes en -er</h3><p>Take off -er, then add: e, es, e, ons, ez, ent.</p><table class="t"><tr><th colspan="2">jouer (to play)</th></tr><tr><td>je joue</td><td>nous jouons</td></tr><tr><td>tu joues</td><td>vous jouez</td></tr><tr><td>il / elle joue</td><td>ils / elles jouent</td></tr></table><p>Je + vowel → j'aime, j'écoute. Nous mangeons keeps the e.</p>`,
+`<h3>Avoir et être</h3><table class="t"><tr><th>avoir (to have)</th><th>être (to be)</th></tr>${AV.map((a,i)=>`<tr><td>${["j'","tu ","il / elle ","nous ","vous ","ils / elles "][i]}${a}</td><td>${["je ","tu ","il / elle ","nous ","vous ","ils / elles "][i]}${ET[i]}</td></tr>`).join("")}</table><p>Watch out: avoir froid = to be cold. J'ai froid !</p>`];
+$("#cards").innerHTML=HINT.map(h=>`<div class="panel card">${h}</div>`).join("")+`<div class="panel card"><h3>Pour le professeur</h3><ul><li>Play on the board as a class, or in pairs on laptops or iPads.</li><li>Cabins open in any order. Each one draws six fresh questions from a bank, so a replay is never the same.</li><li>A wrong answer costs a heart. Lose all three and the cabin restarts with new questions.</li><li>Each key shows a digit. Pupils write the five digits down: the gate asks for them in cabin order, then a sentence-building lock.</li><li>Hints are free but counted on the final screen.</li><li>Progress saves on this device. Nouvelle partie wipes it and deals new digits.</li></ul><p>Vocabulary from the Linguascope Joyeux Noël and Cadeaux de Noël worksheets.</p></div>`;
+
+const K="evasion-noel-v1";
+const fresh=()=>({keys:[0,0,0,0,0],dig:Array.from({length:5},()=>1+Math.random()*9|0),hints:0,t0:0,end:0,won:0});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.dig)S=fresh();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let R=null,snd=true,AC;
+function beep(ok){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type="square";o.frequency.setValueAtTime(ok?660:150,t);if(ok)o.frequency.setValueAtTime(990,t+.08);g.gain.value=.04;o.connect(g).connect(AC.destination);o.start();o.stop(t+(ok?.2:.3))}catch(e){}}
+
+const keySp=i=>sp("key","",{y:ROOMS[i][3]});
+function renderMap(){
+  $("#slots").innerHTML=ROOMS.map((r,i)=>`<div class="slot" title="Clé ${i+1}">${S.keys[i]?keySp(i)+`<b>${S.dig[i]}</b>`:""}</div>`).join("");
+  const all=S.keys.every(Boolean);
+  $("#village").innerHTML=ROOMS.map((r,i)=>`<button class="cab${S.keys[i]?" done":""}" data-r="${i}" aria-label="Cabane ${i+1} : ${r[0]}${S.keys[i]?", ouverte":""}"><span class="badge">${S.keys[i]?keySp(i):sp("lock")}</span><span class="roof"></span><span class="wall"><span class="plq"><b>${i+1}</b>${r[0]}<small>${r[1]}</small></span><span class="win">${sp(r[2])}</span></span></button>`).join("")+
+  `<button class="cab gate${S.won?" open":""}" data-r="door" aria-label="La Porte de sortie"><span class="badge">${S.won?sp("etoile"):all?keySp(0):sp("lock")}</span><span class="roof"></span><span class="wall"><span class="plq"><b>★</b>La Porte de sortie<small>${S.won?"You escaped!":all?"Ready to unlock":"Needs 5 keys"}</small></span><span class="win">${S.won?sp("pere"):""}</span></span></button>`}
+
+function showOv(t,hint){$("#rt").textContent=t;$("#ov").hidden=false;$("#hint").hidden=true;$("#rf").hidden=!hint;$("#pg").parentNode.hidden=!hint;$("#hp").innerHTML="";setTimeout(()=>$("#bk").focus(),0)}
+function closeOv(){$("#ov").hidden=true;R=null;renderMap()}
+function hearts(){$("#hp").innerHTML=[0,1,2].map(k=>sp(k<R.h?"heart":"heartE")).join("")}
+function openRoom(i){if(!S.t0){S.t0=Date.now();save()}R={i,qs:GEN[i](),q:0,h:3,lock:0};showOv(`${i+1}. ${ROOMS[i][0]}`,1);$("#hint").innerHTML=HINT[i];renderQ()}
+function renderQ(){const q=R.qs[R.q];R.lock=0;$("#pg").style.width=R.q/6*100+"%";$("#qn").textContent=`Question ${R.q+1} / 6`;hearts();
+  let h=`<div class="qp">${q.p}</div>${q.pic?`<div class="pics">${q.pic}</div>`:""}`;
+  h+=q.t==="mc"?`<div class="opts">${q.o.map((o,k)=>`<button class="btn opt" data-k="${k}">${o.h}</button>`).join("")}</div>`
+   :`<form class="tf" id="tf"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"><button class="btn go">Valider</button></form><div class="acc">${ACC.map(a=>`<button type="button" class="btn ak">${a}</button>`).join("")}</div>`;
+  $("#qa").innerHTML=h+`<div id="fb" aria-live="polite"></div>`;const ti=$("#ti");if(ti)ti.focus()}
+function result(ok,note){const q=R.qs[R.q];if(!ok)R.h--;beep(ok);hearts();
+  let h=ok?`<p class="good">✔ Bravo !</p>`:`<p class="bad">✘ Non ! La réponse : <b>${q.show}</b></p>`;if(note)h+=`<p>${note}</p>`;if(q.ex)h+=`<p class="ex">${q.ex}</p>`;
+  h+=R.h<=0?`<p class="bad">Plus de cœurs ! Tu es tombé·e dans la neige. La cabane recommence.</p><button class="btn go" id="nx" data-a="re">Recommencer</button>`:`<button class="btn go" id="nx">${R.q===5?"Ouvrir le coffre":"Suivant ▶"}</button>`;
+  $("#fb").innerHTML=h;$("#nx").focus()}
+function choose(k){if(R.lock)return;R.lock=1;const q=R.qs[R.q],ok=q.o[k].v===q.a;document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(q.o[j].v===q.a)b.classList.add("ok");else if(j===k)b.classList.add("no")});result(ok,"")}
+function typed(){if(R.lock)return;const q=R.qs[R.q],v=$("#ti").value;if(!v.trim())return;R.lock=1;const ok=q.acc.some(a=>norm(a)===norm(v)),exact=q.acc.some(a=>low(a)===low(v));$("#ti").disabled=true;document.querySelectorAll(".ak,#tf .go").forEach(b=>b.disabled=true);result(ok,ok&&!exact?`Attention aux accents : <b>${q.show}</b>`:"")}
+function next(re){if(re)return openRoom(R.i);R.q++;if(R.q<6)return renderQ();
+  S.keys[R.i]=1;save();$("#pg").style.width="100%";$("#rf").hidden=true;$("#hint").hidden=true;
+  $("#qa").innerHTML=`<div class="won">${sp("key","huge",{y:ROOMS[R.i][3]})}<h3>Coffre ouvert !</h3><p>Tu as trouvé la clé n° ${R.i+1}. Son chiffre : <span class="dig">${S.dig[R.i]}</span></p><p class="ex">Write it down: the gate needs all five digits in cabin order.</p><button class="btn go" id="bm">Retour à la carte</button></div>`;$("#bm").focus()}
+
+function openDoor(){showOv("La Porte de sortie",0);R={door:1};
+  if(S.won)return winGame();
+  if(!S.keys.every(Boolean)){$("#qa").innerHTML=`<p class="qp">La porte est fermée à clé. Il te faut les cinq clés.<small>The gate is locked. Clear every cabin first: ${S.keys.filter(Boolean).length} / 5 keys.</small></p><button class="btn go" id="bm">Retour à la carte</button>`;return}
+  $("#qa").innerHTML=`<p class="qp">Entre le code secret.<small>Type the five key digits, cabin 1 to cabin 5.</small></p><form class="tf" id="cf"><input id="ci" class="code" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Code"><button class="btn go">Ouvrir</button></form><div id="fb" aria-live="polite"></div>`;$("#ci").focus()}
+function code(){const v=$("#ci").value.replace(/\D/g,"");if(v===S.dig.join("")){beep(true);return build()}beep(false);$("#fb").innerHTML=`<p class="bad">Code incorrect. Check the order of your keys.</p>`;const f=$("#cf");f.classList.remove("shk");void f.offsetWidth;f.classList.add("shk")}
+function build(){const [en,w]=pick(SENT,1)[0];R={door:1,en,w,pool:shuf(w.map((_,i)=>i)),put:[]};drawBuild()}
+function drawBuild(){const b=i=>`<button class="blk" data-w="${i}">${R.w[i]}</button>`;
+  $("#qa").innerHTML=`<p class="qp">Dernier verrou ! Construis la phrase.<small>Last lock! Click the blocks to build this sentence in French:</small><span class="letter">${R.en}</span></p><div class="line" id="ln" aria-label="Ta phrase">${R.put.map(b).join("")}</div><div class="pool" id="pl" aria-label="Les blocs">${R.pool.map(b).join("")}</div><div class="tf"><button class="btn go" id="chk">Vérifier</button><button class="btn" id="clr">Effacer</button></div><div id="fb" aria-live="polite"></div>`}
+function winGame(){S.won=1;save();renderMap();$("#rt").textContent="Tu t'es échappé·e !";const t=S.end?`Temps restant : ${mmss(S.end-Date.now())}`:`Temps : ${mmss(Date.now()-S.t0)}`;
+  $("#qa").innerHTML=`<div class="won"><div class="trio">${sp("pere")}${sp("cadeaux")}${sp("sapin")}</div><h3>Joyeux Noël !</h3><p>Tu as ouvert la grande porte. Bravo !</p><p>${t} · Indices : ${S.hints}</p><button class="btn go" id="again">Rejouer</button> <button class="btn" id="bm">Carte</button></div>`}
+
+$("#village").addEventListener("click",e=>{const c=e.target.closest(".cab");if(!c)return;c.dataset.r==="door"?openDoor():openRoom(+c.dataset.r)});
+$("#qa").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.classList.contains("opt"))choose(+t.dataset.k);
+  else if(t.classList.contains("ak")){const ti=$("#ti"),s=ti.selectionStart??ti.value.length;ti.value=ti.value.slice(0,s)+t.textContent+ti.value.slice(ti.selectionEnd??s);ti.focus();ti.setSelectionRange(s+1,s+1)}
+  else if(t.id==="nx")next(t.dataset.a==="re");
+  else if(t.id==="bm")closeOv();
+  else if(t.id==="again"){S=fresh();save();closeOv()}
+  else if(t.classList.contains("blk")){const i=+t.dataset.w,inLine=t.parentNode.id==="ln";const from=inLine?R.put:R.pool,to=inLine?R.pool:R.put;from.splice(from.indexOf(i),1);to.push(i);drawBuild()}
+  else if(t.id==="clr"){R.pool=shuf(R.w.map((_,i)=>i));R.put=[];drawBuild()}
+  else if(t.id==="chk"){if(R.put.map(i=>R.w[i]).join(" ")===R.w.join(" ")){beep(true);winGame()}else{beep(false);$("#fb").innerHTML=`<p class="bad">${R.pool.length?"Use every block!":"Pas encore ! Check the word order."}</p>`}}});
+$("#qa").addEventListener("submit",e=>{e.preventDefault();e.target.id==="tf"?typed():code()});
+$("#bk").addEventListener("click",closeOv);
+$("#hb").addEventListener("click",()=>{const h=$("#hint");h.hidden=!h.hidden;if(!h.hidden){S.hints++;save()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)closeOv()});
+
+const clk=$("#clk");
+$("#tgo").addEventListener("click",()=>{S.end=Date.now()+ +$("#mins").value*60000;if(!S.t0)S.t0=Date.now();save();$("#tgo").textContent="Relancer";tick()});
+function tick(){if(!S.end){clk.textContent="--:--";return}const r=S.end-Date.now();clk.textContent=r>0?mmss(r):"Fini !";clk.classList.toggle("out",r<=60000)}
+setInterval(tick,1000);tick();if(S.end)$("#tgo").textContent="Relancer";
+$("#snd").addEventListener("click",e=>{snd=!snd;e.target.textContent="Son : "+(snd?"oui":"non");e.target.setAttribute("aria-pressed",snd)});
+let arm=0;$("#rs").addEventListener("click",e=>{if(!arm){arm=1;e.target.textContent="Sûr ? Clique encore";setTimeout(()=>{arm=0;e.target.textContent="Nouvelle partie"},3000);return}arm=0;S=fresh();save();e.target.textContent="Nouvelle partie";$("#tgo").textContent="Lancer";tick();renderMap()});
+
+$("#snow").innerHTML=Array.from({length:44},()=>`<i class="fl" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s;width:${3+Math.random()*5|0}px;height:${3+Math.random()*5|0}px"></i>`).join("");
+renderMap();
+}
+</script>
+</body>
+</html>
