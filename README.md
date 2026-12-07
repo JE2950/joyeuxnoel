@@ -4,7 +4,7 @@ A blocky Christmas escape room for Year 5 to 7 French, in two modes, with a PR w
 
 - `index.html`: the 2D village map. Five cabins: Christmas words, the 20 -er verbs, personal pronouns, -er endings, and avoir and être. Each cabin gives a key digit; the gate needs the code and a sentence-building lock.
 - `3d.html`: first-person 3D (built on the Les Mini-Jeux voxel engine). Three log cabins with five hiding places each, then the sleigh flies over the village. WASD and mouse, E to use, Esc to pause; on a tablet, the left stick and USE. Includes Word Blaster quick practice.
-- `PR-worksheet-verbes-de-noel.pdf`: "La Nuit des Lutins". All 20 verbs, the endings table, Pip's diary with 20 gaps, pronouns, a padlock-code challenge and a writing task. Page 3 has the answers. Both game modes link to it.
+- `PR-worksheet-verbes-de-noel.pdf`: "La Nuit des Lutins". All 20 verbs, the endings table, Pip's diary with 20 gaps, pronouns, a padlock-code challenge and a writing task. Page 3 is La Boîte à Outils, a help page for every task (verb word bank, three-step method, pronoun and ending tables, watch-outs, padlock key, sentence starters). Page 4 has the answers. Both game modes link to it.
 
 Christmas words come from the Linguascope Joyeux Noël worksheet; the verbs from the department's -er verb list.
 

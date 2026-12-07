@@ -16,7 +16,9 @@ V=[("téléphoner","to call (on the phone) / ring"),("manger","to eat"),("aimer"
 random.seed(24); order=V[:]; random.shuffle(order); A,Bv=order[:10],order[10:]
 s=s.replace('{{VTAB1}}',''.join(f'<tr><td class="w">{f}</td><td></td></tr>' for f,e in A)).replace('{{VTAB2}}',''.join(f'<tr><td class="w">{e}</td><td></td></tr>' for f,e in Bv))
 s=s.replace('{{KEY1}}',''.join(f'<tr><td>{f}</td><td class="a">{e}</td></tr>' for f,e in A)).replace('{{KEY2}}',''.join(f'<tr><td>{e}</td><td class="a">{f}</td></tr>' for f,e in Bv))
-random.seed(7); s=s.replace('{{FLAKES}}',''.join(f'<i class="flake" style="left:{random.random()*100:.1f}%;top:{random.random()*80:.1f}%"></i>' for _ in range(36)))
+random.seed(7)
+while '{{FLAKES}}' in s: s=s.replace('{{FLAKES}}',''.join(f'<i class="flake" style="left:{random.random()*100:.1f}%;top:{random.random()*80:.1f}%"></i>' for _ in range(36)),1)
+s=s.replace('{{WORDBANK}}',''.join(f'<div><span>{f}</span><span>{e}</span></div>' for f,e in sorted(V,key=lambda v:v[0].replace('é','e'))))
 tmp='/tmp/worksheet_built.html'; open(tmp,'w').write(s)
 subprocess.run(['google-chrome','--headless','--disable-gpu','--no-pdf-header-footer',f'--print-to-pdf={root}/PR-worksheet-verbes-de-noel.pdf',f'file://{tmp}'],check=True,capture_output=True)
 print('built')

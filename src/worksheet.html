@@ -54,6 +54,24 @@ td.w{width:44%}
 .lines div{border-bottom:2px solid #9a9a9a;height:6.8mm}
 .stars{color:#c99a00;font-family:"Press Start 2P";font-size:10px}
 .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:16px;color:#555}
+.hp{gap:2.2mm}.hp .box{padding:2mm 3.5mm}.hp h2{margin-bottom:1.6mm}
+.help{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm}
+.in2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:4mm;align-items:start}
+.help .box{padding:2.2mm 3.5mm}
+.help h2{font-size:9.5px;margin-bottom:2mm}
+.wb{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm;font-size:18px;line-height:1.06}
+.wb div{display:flex;justify-content:space-between;gap:2mm;border-bottom:1px dotted #9a9a9a}
+.wb span:last-child{color:#555;text-align:right}
+.step{display:grid;grid-template-columns:8mm 1fr;gap:1.5mm 2mm;align-items:start;font-size:18px;line-height:1.18}
+.step b{font:9px "Press Start 2P";background:#3f8f2b;color:#fff;border:2px solid #000;text-align:center;padding:3px 0}
+.eg{background:#fff;border:2px solid #1b1b1b;padding:1.5mm 3mm;font-size:19px;line-height:1.3}
+.eg u{text-decoration-color:#8a2a2a;text-decoration-thickness:2px}
+.hl2{background:#ffe08a;padding:0 3px}
+.mini td,.mini th{height:auto;padding:.3mm 2mm;font-size:17px}
+.mini th{font-size:7px;padding:1mm 2mm}
+.mini td{white-space:nowrap}
+.who2{font-size:17px;line-height:1.25;margin:1.5mm 0 0;padding-left:4mm}
+.starters{font-size:19px;line-height:1.35;margin:0;padding-left:5mm}
 .key td{height:auto;font-size:17px;padding:.3mm 2mm}
 .key .a{color:#1d6a1d}
 .ans{columns:4;column-gap:8mm;font-size:19px;line-height:1.35;margin:0;padding-left:7mm}
@@ -96,7 +114,7 @@ td.w{width:44%}
     </table>
     <div class="tip">The recipe: take off <b>-er</b>, then add <b>e, es, e, ons, ez, ent</b>.<br>Watch out! Je + a vowel or h makes <b>j'</b>: j'aime, j'écoute, j'étudie, j'habite, j'aide. Nous <b>mangeons</b>, <b>nageons</b> and <b>voyageons</b> keep the e. Nous <b>commençons</b> takes a ç.</div>
   </div>
-  <div class="foot"><span>L'Évasion de Noël · Fiche PR</span><span>1 / 2</span></div>
+  <div class="foot"><span>Stuck? La Boîte à Outils on page 3 has help for every task.</span><span>1 / 3</span></div>
 </section>
 
 <!-- PAGE 2 -->
@@ -144,7 +162,85 @@ td.w{width:44%}
     <p class="inst">Write three sentences about <u>your</u> Christmas. Use three different verbs from the list and three different pronouns.</p>
     <div class="lines"><div></div><div></div><div></div></div>
   </div>
-  <div class="foot"><span>L'Évasion de Noël · Fiche PR</span><span>2 / 2</span></div>
+  <div class="foot"><span>Stuck? La Boîte à Outils on page 3 has help for every task.</span><span>2 / 3</span></div>
+</section>
+
+<!-- HELP PAGE -->
+<section class="page hp">
+  <div class="top" style="padding-bottom:3.5mm">
+    <div class="tag">STUCK? THIS PAGE HELPS WITH EVERY TASK</div>
+    <h1 style="font-size:18px;margin:2mm 0 0">La Boîte à Outils</h1>
+    <div class="sp">{{SPR:lutins}}{{SPR:cadeaux}}</div>
+    {{FLAKES}}
+  </div>
+
+  <div class="box">
+    <h2><span class="n">1</span> Les 20 verbes · word bank {{SPR:cadeaux}}</h2>
+    <div class="wb">{{WORDBANK}}</div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">2</span> Conjugate in 3 steps</h2>
+    <div class="in2">
+      <div class="step">
+        <b>1</b><span>Find <u>who</u> is doing it. Swap the words for a pronoun (see box 3).</span>
+        <b>2</b><span>Take off <span class="hl2">-er</span>: danser → dans</span>
+        <b>3</b><span>Add the ending for that pronoun.</span>
+      </div>
+      <div class="eg">Les lutins ______ (danser).<br>1 · Les lutins = <u>ils</u><br>2 · danser → dans<br>3 · ils → <u>-ent</u> → <b style="font-weight:400" class="hl2">dansent</b></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">3</span> Who is who? Les pronoms</h2>
+    <div class="in2">
+      <table class="mini">
+        <tr><th>Pronom</th><th>English</th><th>Ending</th><th>jouer</th></tr>
+        <tr><td>je / j'</td><td>I</td><td>-e</td><td>je joue</td></tr>
+        <tr><td>tu</td><td>you (a friend)</td><td>-es</td><td>tu joues</td></tr>
+        <tr><td>il / elle</td><td>he / she</td><td>-e</td><td>il joue</td></tr>
+        <tr><td>nous</td><td>we</td><td>-ons</td><td>nous jouons</td></tr>
+        <tr><td>vous</td><td>you (all)</td><td>-ez</td><td>vous jouez</td></tr>
+        <tr><td>ils / elles</td><td>they</td><td>-ent</td><td>ils jouent</td></tr>
+      </table>
+      <ul class="who2" style="margin:0;font-size:18px;line-height:1.5">
+        <li>Lila, le Père Noël → <b style="font-weight:400" class="hl2">il / elle</b></li>
+        <li>Lila et moi → <b style="font-weight:400" class="hl2">nous</b></li>
+        <li>toi et Pip → <b style="font-weight:400" class="hl2">vous</b></li>
+        <li>les lutins → <b style="font-weight:400" class="hl2">ils</b></li>
+        <li>only girls → <b style="font-weight:400" class="hl2">elles</b></li>
+        <li>one boy in the group → <b style="font-weight:400" class="hl2">ils</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="help">
+    <div class="box">
+      <h2><span class="n">4</span> Watch out! {{SPR:etoile}}</h2>
+      <ul class="who2" style="font-size:17px;line-height:1.15;margin:0">
+        <li>Je + a vowel or h → <b style="font-weight:400" class="hl2">j'</b>: j'aime, j'aide, j'habite, j'écoute, j'étudie</li>
+        <li>-ger verbs keep the e with nous: nous <b style="font-weight:400" class="hl2">mangeons</b>, nageons, voyageons</li>
+        <li>commencer takes a ç with nous: nous <b style="font-weight:400" class="hl2">commençons</b></li>
+        <li>-e, -es and -ent are silent: chante, chantes and chantent sound the same!</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2><span class="n">5</span> Padlock: read the ending {{SPR:pere}}</h2>
+      <table class="mini">
+        <tr><th>Ending</th><th>Who?</th><th>No.</th></tr>
+        <tr><td>-es</td><td>tu</td><td>2</td></tr>
+        <tr><td>-ons</td><td>nous</td><td>4</td></tr>
+        <tr><td>-ez</td><td>vous</td><td>5</td></tr>
+        <tr><td>-ent</td><td>ils / elles</td><td>6</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">+</span> Défi d'or · sentence starters {{SPR:etoile}}</h2>
+    <p style="margin:0;font-size:19px;line-height:1.35">À Noël, je … &nbsp;·&nbsp; Ma famille et moi, nous … &nbsp;·&nbsp; Mes cousins … &nbsp;·&nbsp; Le 25 décembre, nous …<br><span style="color:#555">Example: À Noël, nous mangeons la bûche et je joue dans la neige.</span></p>
+  </div>
+  <div class="foot"><span>L'Évasion de Noël · Fiche PR · La Boîte à Outils</span><span>3 / 3</span></div>
 </section>
 
 <!-- ANSWERS -->
