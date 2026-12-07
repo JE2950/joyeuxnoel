@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Joyeux Noël 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gui: #c6c6c6; --gui-ink: #3f3f3f; --gui-lt: #ffffff; --gui-dk: #555555;
+  --slot: #8b8b8b; --gold: #ffd84a; --ok: #3d8a3d; --bad: #9c3a32;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1b1b; color: #fff;
+  font-family: 'Lexend', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font-family: inherit; }
+
+/* ── Minecraft-style controls ── */
+.mc-btn { font-size: 1.05rem; color: #fff; text-shadow: 2px 2px 0 #3a3a3a; background: #727272; border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 #a9a9a9, inset -2px -3px 0 #4b4b4b; padding: 10px 18px; min-height: 44px; cursor: pointer; letter-spacing: .02em; }
+.mc-btn:hover:not(:disabled), .mc-btn:focus-visible { background: #7b84b9; box-shadow: inset 2px 2px 0 #b9c0ee, inset -2px -3px 0 #4d5585; outline: none; }
+.mc-btn:disabled { color: #9a9a9a; background: #333; box-shadow: none; cursor: default; }
+.mc-btn.big { font-size: 1.3rem; padding: 12px 30px; min-width: 260px; }
+.mc-btn.small { font-size: .9rem; padding: 6px 12px; min-height: 36px; }
+.mc-btn.on { background: #4f8a3f; box-shadow: inset 2px 2px 0 #8ccc72, inset -2px -3px 0 #2f5a24; }
+
+/* ── Screens ── */
+.screen { position: fixed; inset: 0; display: none; overflow-y: auto; z-index: 20; padding: 28px 16px 40px; flex-direction: column; align-items: center; touch-action: pan-y; }
+.screen.on { display: flex; }
+#sTitle { background: linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.55) 45%, rgba(0,0,0,.7)); }
+.logo-wrap { position: relative; margin: 10px 0 6px; text-align: center; }
+.logo { font-size: clamp(44px, 10vw, 104px); font-weight: 700; line-height: 1; color: #d8d8d8; letter-spacing: .04em;
+  text-shadow: 0 4px 0 #8a8a8a, 0 8px 0 #4a4a4a, 0 12px 18px rgba(0,0,0,.6); }
+.logo-sub { font-size: clamp(14px, 2.6vw, 22px); color: #f1d9a6; margin-top: 18px; letter-spacing: .25em; text-shadow: 2px 2px 0 #3a2a10; }
+.splash { position: absolute; right: -14px; bottom: -6px; color: #ffff3c; font-size: clamp(13px, 2.4vw, 20px); text-shadow: 2px 2px 0 #3f3f00;
+  transform: rotate(-14deg); animation: splash .6s ease-in-out infinite alternate; white-space: nowrap; }
+@keyframes splash { to { transform: rotate(-14deg) scale(1.08); } }
+
+.panel { width: 100%; max-width: 860px; background: rgba(0,0,0,.62); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5d5d5d; padding: 18px 20px; margin-top: 18px; }
+.panel h3 { margin: 0 0 12px; font-size: 1.05rem; color: #ffe08a; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.tick { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 4px 0; font-size: .98rem; color: #e8e8e8; }
+.tick input { position: absolute; opacity: 0; pointer-events: none; }
+.tick .box { flex: 0 0 20px; height: 20px; margin-top: 1px; background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; display: grid; place-items: center; }
+.tick input:checked + .box::after { content: ''; width: 10px; height: 10px; background: #5fd35f; box-shadow: 0 0 0 2px #1f4f1f; }
+.tick input:focus-visible + .box { outline: 2px solid #fff; }
+.lvhead { grid-column: 1 / -1; color: #ffe08a; font-weight: 600; letter-spacing: .06em; margin: 10px 0 2px; border-bottom: 2px solid #5d5d5d; padding-bottom: 4px; }
+.lvhead span { color: #9f9f9f; font-weight: 400; font-size: .85rem; letter-spacing: 0; }
+.tick .ch { display: block; font-size: .78rem; color: #9f9f9f; }
+.status { margin-top: 14px; color: #bde6a8; font-size: .92rem; min-height: 1.2em; }
+.status.warn { color: #ffb36b; }
+.start-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.start-row .mc-btn.big { min-width: 300px; }
+.howto { text-align: left; background: rgba(0,0,0,.35); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5d5d5d; padding: 12px 18px 6px; margin: 6px auto 4px; max-width: 560px; }
+.howto h4 { margin: 0 0 6px; color: #ffe08a; letter-spacing: .08em; font-weight: 600; }
+.howto ol { margin: 0; padding-left: 22px; }
+.howto li { font-size: 1.02rem; line-height: 1.55; color: #f0e6d2; margin-bottom: 6px; }
+.note-about { margin-top: 12px; font-size: .98rem; line-height: 1.5; color: #3f3f3f; }
+.fact { border-left: 4px solid #ffd84a; padding: 8px 12px; margin-bottom: 18px; color: #f0e6d2; line-height: 1.55; }
+.fact b { color: #ffe08a; }
+#say { position: absolute; transform: translate(-50%, -100%); background: #f3e4bf; color: #3a2a12; border: 2px solid #000; box-shadow: inset 0 0 0 2px #fff6dc; padding: 5px 10px 6px; text-align: center; white-space: nowrap; display: none; }
+#say::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -7px; border: 7px solid transparent; border-top-color: #000; border-bottom: 0; }
+#say .l { font-size: 1.05rem; font-weight: 600; }
+#say .e { font-size: .82rem; color: #6a5536; }
+.controls-line { margin-top: 18px; color: #cfcfcf; font-size: .9rem; text-align: center; line-height: 1.7; }
+kbd { display: inline-block; background: #8b8b8b; color: #222; border: 2px solid; border-color: #fff #373737 #373737 #fff; padding: 0 6px; font-family: inherit; font-size: .82rem; }
+.credit { margin-top: 18px; font-size: .78rem; color: #a8a8a8; text-align: center; max-width: 700px; line-height: 1.5; }
+
+#sStory, #sPause, #sWin { background: rgba(10,6,4,.72); justify-content: center; }
+#sWin { justify-content: flex-start; }
+.story { max-width: 640px; text-align: center; }
+.story h2 { font-size: clamp(28px, 6vw, 46px); margin: 0 0 6px; color: #ffcf6b; text-shadow: 3px 3px 0 #4a2a00; }
+.story .when { color: #c9b28a; letter-spacing: .3em; margin-bottom: 18px; }
+.story p { font-size: 1.12rem; line-height: 1.65; color: #f0e6d2; margin: 0 0 14px; }
+.story .mc-btn { margin-top: 12px; }
+
+/* ── HUD ── */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; display: none; }
+#hud.on { display: block; }
+#cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%); mix-blend-mode: difference; }
+#cross::before, #cross::after { content: ''; position: absolute; background: #fff; }
+#cross::before { left: 10px; top: 0; width: 2px; height: 22px; }
+#cross::after { top: 10px; left: 0; width: 22px; height: 2px; }
+#roomBox { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.5); padding: 8px 12px; max-width: calc(100vw - 120px); }
+#roomName { font-size: 1.05rem; color: #ffe08a; text-shadow: 2px 2px 0 #000; }
+#roomGoal { font-size: .85rem; color: #ddd; margin-top: 3px; }
+#roomHint { font-size: .8rem; color: #ffe9a8; margin-top: 3px; }
+body.assessment-mode #roomName::after { content: ' · Assessment'; color: #ffe9a8; font-size: .8em; }
+.ach-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.ach { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; color: #e8e8e8; }
+.ach .ic { flex: 0 0 22px; height: 22px; display: grid; place-items: center; background: #3a3a3a; border: 2px solid #000; font-size: .8rem; }
+.ach.got .ic { background: #c79a1e; color: #fff; }
+.ach .ds { display: block; font-size: .78rem; color: #9f9f9f; }
+.ach-lv { grid-column: 1 / -1; color: #ffe08a; font-size: .85rem; letter-spacing: .08em; margin-top: 8px; }
+@media (max-width: 640px) { .ach-list { grid-template-columns: 1fr; } }
+#scoreBox { position: absolute; right: 12px; top: 12px; background: rgba(0,0,0,.5); padding: 8px 12px; font-size: .95rem; text-shadow: 2px 2px 0 #000; }
+#scoreBox b { color: #7dff7d; }
+#hotbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; background: rgba(0,0,0,.35); border: 2px solid #000; box-shadow: inset 0 0 0 2px #8b8b8b; }
+.hslot { position: relative; width: 52px; height: 52px; border: 2px solid; border-color: #373737 #8b8b8b #8b8b8b #373737; background: rgba(139,139,139,.45); display: grid; place-items: center; }
+.hslot img { width: 34px; height: 34px; image-rendering: pixelated; opacity: .18; }
+.hslot.has img { opacity: 1; }
+.hslot .cnt { position: absolute; right: 3px; bottom: 0; font-size: 1rem; text-shadow: 2px 2px 0 #3f3f3f; }
+.hslot .rn { position: absolute; left: 4px; top: 1px; font-size: .62rem; color: #ddd; text-shadow: 1px 1px 0 #000; }
+.hslot.sel { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000; z-index: 1; }
+.hslot.full { background: rgba(80,160,80,.45); }
+#actionbar { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); font-size: 1.08rem; text-shadow: 2px 2px 0 #3f3f3f; white-space: nowrap; max-width: 96vw; overflow: hidden; text-overflow: ellipsis; }
+#toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-size: 1.25rem; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; text-align: center; opacity: 0; transition: opacity .4s; width: 92vw; }
+#toast.show { opacity: 1; }
+#achPop { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); background: rgba(40,28,4,.85); border: 2px solid #000; box-shadow: inset 0 0 0 2px #c79a1e; padding: 8px 16px; text-align: center; color: #ffe08a; opacity: 0; transition: opacity .4s; max-width: 92vw; }
+#achPop span { color: #f0e6d2; font-size: .9rem; }
+#achPop.show { opacity: 1; }
+#toast .gold { color: #ffd84a; }
+#splashR { position: absolute; left: 0; right: 0; top: 30%; text-align: center; opacity: 0; transition: opacity .6s; }
+#splashR.show { opacity: 1; }
+#splashR .n { font-size: 1.1rem; color: #ddd; letter-spacing: .4em; text-shadow: 2px 2px 0 #000; }
+#splashR .t { font-size: clamp(34px, 7vw, 64px); color: #fff; text-shadow: 4px 4px 0 #3a3a3a; }
+#splashR .l { font-size: 1.4rem; color: #ffe08a; font-style: italic; text-shadow: 2px 2px 0 #000; }
+#splashR .i { font-size: 1rem; color: #eee; margin-top: 10px; text-shadow: 2px 2px 0 #000; padding: 0 16px; }
+#hurt { position: absolute; inset: 0; background: radial-gradient(transparent 55%, rgba(120,40,0,.35)); opacity: 0; transition: opacity 1s; }
+
+/* ── Touch controls ── */
+#touch { display: none; position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+body.touch #touch.on { display: block; }
+#joy { position: absolute; left: 22px; bottom: 90px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); pointer-events: auto; }
+#joyKnob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.tbtn { position: absolute; pointer-events: auto; width: 74px; height: 74px; font-size: 1rem; }
+#tUse { right: 22px; bottom: 150px; }
+#tJump { right: 104px; bottom: 90px; }
+#tPause { position: absolute; right: 12px; top: 62px; pointer-events: auto; }
+
+/* ── Question GUI (inventory-style panel) ── */
+#sQ { background: rgba(0,0,0,.55); justify-content: flex-start; }
+.gui { width: 100%; max-width: 780px; margin: auto 0; background: var(--gui); color: var(--gui-ink); border: 3px solid; border-color: var(--gui-lt) var(--gui-dk) var(--gui-dk) var(--gui-lt); outline: 3px solid #000; padding: 18px 20px 20px; }
+.q-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .95rem; color: #555; border-bottom: 2px solid #999; padding-bottom: 8px; margin-bottom: 12px; }
+.q-head .nm { color: #3f3f3f; font-weight: 600; }
+.q-task { font-size: 1.05rem; margin-bottom: 10px; }
+.q-latin { background: #f3e4bf; color: #3a2a12; border: 2px solid; border-color: #7a6440 #fff6dc #fff6dc #7a6440; padding: 14px 16px; font-size: clamp(1.25rem, 4vw, 1.7rem); line-height: 1.5; text-align: center; font-weight: 600; }
+.q-latin .gap { display: inline-block; min-width: 4.5em; border-bottom: 3px solid #3a2a12; color: #2d6a2d; }
+.q-latin .tgt { background: #ffd84a; padding: 0 4px; box-shadow: 0 0 0 2px #8a6a00; }
+.q-en { text-align: center; color: #555; margin-top: 8px; font-size: 1.05rem; }
+.q-en.big { background: #f3e4bf; color: #3a2a12; padding: 12px; font-size: 1.3rem; border: 2px solid; border-color: #7a6440 #fff6dc #fff6dc #7a6440; }
+.q-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 10px; flex-wrap: wrap; }
+.dots { display: flex; gap: 6px; align-items: center; font-size: .85rem; color: #555; }
+.dot { width: 16px; height: 16px; background: var(--slot); border: 2px solid; border-color: #373737 #fff #fff #373737; }
+.dot.ok { background: #5fd35f; } .dot.no { background: #d8574a; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice { text-align: left; display: flex; gap: 10px; align-items: center; font-size: 1.05rem; padding: 10px 12px; }
+.choice .k { display: inline-grid; place-items: center; min-width: 24px; height: 24px; background: rgba(0,0,0,.3); font-size: .85rem; }
+.choice.ok { background: var(--ok); box-shadow: inset 2px 2px 0 #7fd07f, inset -2px -3px 0 #1f501f; }
+.choice.no { background: var(--bad); box-shadow: inset 2px 2px 0 #e08a80, inset -2px -3px 0 #5a1d18; }
+.choice.ok:disabled, .choice.no:disabled { color: #fff; }
+.choice.ok:disabled { background: var(--ok); box-shadow: inset 2px 2px 0 #7fd07f, inset -2px -3px 0 #1f501f; }
+.choice.no:disabled { background: var(--bad); box-shadow: inset 2px 2px 0 #e08a80, inset -2px -3px 0 #5a1d18; }
+.choice.lat span:last-child { font-weight: 600; }
+.slots { min-height: 62px; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--slot); border: 2px solid; border-color: #373737 #fff #fff #373737; align-items: center; }
+.slots .ph { color: #e6e6e6; font-size: .92rem; padding: 0 4px; }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tok { font-size: 1.1rem; font-weight: 600; padding: 8px 12px; min-height: 42px; }
+.tok.used { visibility: hidden; }
+.row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.feed { margin-top: 12px; padding: 10px 12px; font-size: 1.02rem; display: none; border: 2px solid; }
+.feed.show { display: block; }
+.feed.ok { background: #d3ecc9; color: #1f4f1f; border-color: #3d8a3d; }
+.feed.no { background: #f1d0c9; color: #6a1f18; border-color: #9c3a32; }
+.feed em { font-style: normal; font-weight: 600; }
+.gtable { display: none; margin-top: 10px; background: #e2e2e2; border: 2px solid; border-color: #373737 #fff #fff #373737; padding: 10px; overflow-x: auto; }
+.gtable.show { display: block; }
+.gtable strong { display: block; margin-bottom: 6px; }
+.gtable table { border-collapse: collapse; font-size: .92rem; }
+.gtable th, .gtable td { border: 1px solid #9a9a9a; padding: 3px 8px; text-align: left; white-space: nowrap; }
+.gtable th { background: #cfcfcf; }
+.gtable .note { margin-top: 6px; font-size: .85rem; color: #555; }
+.q-done { display: none; justify-content: flex-end; margin-top: 14px; }
+.q-done.show { display: flex; }
+
+/* ── Victory ── */
+.win h2 { font-size: clamp(40px, 9vw, 80px); margin: 10px 0 0; color: #ffd84a; text-shadow: 4px 4px 0 #5a3a00; text-align: center; }
+.win .sub { text-align: center; color: #f0e6d2; font-size: 1.1rem; margin: 8px 0 0; }
+.win .score { text-align: center; font-size: 3rem; margin-top: 14px; color: #7dff7d; text-shadow: 3px 3px 0 #1a3a1a; }
+.win .score small { display: block; font-size: .95rem; color: #ccc; text-shadow: none; }
+.rev { width: 100%; border-collapse: collapse; }
+.rev td { padding: 9px 6px; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; }
+.rev .n { color: #ffe08a; width: 28px; }
+.rev .q { color: #fff; font-weight: 600; }
+.rev .a { color: #c9c9c9; font-size: .92rem; margin-top: 2px; }
+.rev .m { width: 28px; text-align: center; font-size: 1.2rem; }
+.rev .m.ok { color: #7dff7d; } .rev .m.no { color: #ff8a7a; }
+.panel ul { margin: 0; padding-left: 20px; line-height: 1.7; }
+.panel ul .ch { color: #9f9f9f; font-size: .85rem; }
+.end-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
+
+#loading { position: fixed; inset: 0; z-index: 50; background: #2b1e14; display: none; place-items: center; font-size: 1.3rem; color: #eee; text-shadow: 2px 2px 0 #000; }
+#loading.on { display: grid; }
+#noGL { position: fixed; inset: 0; display: none; place-items: center; padding: 20px; text-align: center; background: #222; z-index: 99; }
+
+@media (max-width: 640px) {
+  .ticks { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+  .hslot { width: 44px; height: 44px; }
+  .hslot img { width: 28px; height: 28px; }
+  #actionbar { bottom: 70px; font-size: .95rem; }
+  .panel { padding: 14px; }
+  .gui { padding: 14px; }
+  .mc-btn.big { min-width: 0; width: 100%; }
+}
+/* ── Mini-jeux extras ── */
+#sTitle { background: linear-gradient(rgba(0,20,60,.15), rgba(0,0,0,.55) 40%, rgba(0,0,0,.75)); }
+.logo { color: #fff; text-shadow: 0 4px 0 #2b4f9a, 0 8px 0 #c8323a, 0 12px 18px rgba(0,0,0,.6); }
+.logo-sub { color: #ffe6b0; }
+.flagbar { display: flex; height: 8px; width: 220px; margin: 14px auto 0; }
+.flagbar span { flex: 1; } .flagbar span:nth-child(1) { background: #0055a4; } .flagbar span:nth-child(2) { background: #fff; } .flagbar span:nth-child(3) { background: #ef4135; }
+.mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 860px; margin-top: 20px; }
+.mode-card { font-family: inherit; color: #fff; text-align: center; background: rgba(0,0,0,.6); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5d5d5d; padding: 12px 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; }
+.mode-card img { width: 40px; height: 40px; image-rendering: pixelated; }
+.mode-card .mn { font-size: .8rem; letter-spacing: .2em; color: #bbb; text-transform: uppercase; }
+.mode-card .mt { font-size: 1.3rem; color: #ffe08a; font-weight: 600; }
+.mode-card .mg { font-size: .85rem; color: #ddd; line-height: 1.35; }
+.mode-card:hover, .mode-card:focus-visible { box-shadow: inset 0 0 0 2px #b9c0ee; outline: none; }
+.mode-card.on { background: rgba(40,70,140,.75); box-shadow: inset 0 0 0 3px #ffd84a; }
+.q-fr { background: #fbf3e2; color: #2a2238; border: 2px solid; border-color: #7a6440 #fff6dc #fff6dc #7a6440; padding: 14px 16px; font-size: clamp(1.2rem, 3.6vw, 1.6rem); line-height: 1.5; text-align: center; font-weight: 600; }
+.q-fr.en { background: #e6eefb; color: #1d2a48; border-color: #4a5a80 #f4f8ff #f4f8ff #4a5a80; }
+.q-fr .gap { display: inline-block; min-width: 3em; border-bottom: 3px solid #2a2238; color: #2d6a2d; }
+.q-ic { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: -5px; }
+.q-big-ic { width: 40px; height: 40px; image-rendering: pixelated; vertical-align: -10px; margin-right: 6px; }
+.q-svg { display: block; margin: 0 auto 10px; max-width: 100%; height: auto; border: 2px solid #3f3f3f; image-rendering: pixelated; }
+.tt { border-collapse: collapse; margin: 0 auto 10px; font-size: .88rem; background: #fbf3e2; color: #2a2238; }
+.tt th, .tt td { border: 1px solid #b9a27a; padding: 4px 6px; text-align: center; white-space: nowrap; }
+.tt th { background: #e8d8b4; }
+.tt td.hi { background: #ffd84a; }
+.tt-ic { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; margin-right: 3px; }
+.typed { display: flex; gap: 8px; margin-top: 4px; }
+.typed input { flex: 1; min-width: 0; font-family: inherit; font-size: 1.35rem; padding: 8px 12px; background: #fff; color: #222; border: 2px solid; border-color: #373737 #fff #fff #373737; outline: none; -webkit-user-select: text; user-select: text; }
+.typed input:focus { box-shadow: 0 0 0 2px #7b84b9; }
+.typed input:disabled { background: #e6e6e6; }
+.accents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.accents .acc { min-width: 44px; font-size: 1.15rem; padding: 4px 8px; }
+.gtable table + table { margin-top: 8px; }
+.stars { text-align: center; font-size: clamp(44px, 9vw, 72px); letter-spacing: .1em; margin-top: 6px; }
+.star { color: #4a4a4a; text-shadow: 3px 3px 0 #000; }
+.star.on { color: #ffd84a; text-shadow: 3px 3px 0 #7a5200; }
+.report { display: inline-block; font-size: clamp(22px, 4vw, 32px); background: #fbf3e2; color: #2a2238; border: 3px solid #000; padding: 6px 18px; }
+.win .sub { max-width: 640px; font-style: italic; line-height: 1.5; }
+.rev .m.half { color: #ffd84a; }
+.panel .a { color: #c9c9c9; font-size: .9rem; }
+.panel li em { color: #ffe08a; font-style: normal; }
+.howto li b { color: #ffe08a; }
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .7s; z-index: 15; display: grid; place-items: center; color: #ffd84a; font-size: 2rem; }
+#fade.on { opacity: 1; }
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+.lm { position: absolute; transform: translate(-50%, -120%); background: rgba(0,0,0,.65); border: 2px solid #ffd84a; color: #fff; padding: 3px 10px; font-size: 1.05rem; white-space: nowrap; transition: opacity .6s; }
+@media (max-width: 640px) { .mode-cards { grid-template-columns: 1fr; } }
+/* Legibility: one readable font (Lexend) everywhere, titles included. The pixel font made c look like o and Z look like 2. */
+.logo { font-family: 'Lexend', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif; font-weight: 700; letter-spacing: .02em; }
+#modeCards { display: none; }
+a.mc-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.q-pic svg { width: 120px; height: 120px; display: block; margin: 4px auto 10px; background: #8b8b8b; border: 2px solid #000; padding: 10px; }
+svg.p8 { shape-rendering: crispEdges; }
+.gtable svg.tic { width: 20px; height: 20px; display: inline-block; vertical-align: middle; margin-right: 4px; }
+.hl { background: #ffe08a; color: #3a2a00; padding: 0 4px; box-shadow: 0 0 0 2px #8a6a00; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud">
+  <div id="cross"></div>
+  <div id="roomBox"><div id="roomName"></div><div id="roomGoal"></div><div id="roomHint"></div></div>
+  <div id="scoreBox">Right first time: <b id="scoreN">0</b> / 15</div>
+  <div id="say"><div class="l" id="sayL"></div><div class="e" id="sayE"></div></div>
+  <div id="toast"></div>
+  <div id="actionbar"></div>
+  <div id="hotbar"></div>
+</div>
+<div id="splashR"><div class="n" id="spN"></div><div class="t" id="spT"></div><div class="l" id="spL"></div><div class="i" id="spI"></div></div>
+<div id="labels"></div>
+<div id="fade">Ding!</div>
+
+<div id="touch">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <button class="mc-btn tbtn" id="tUse">USE</button>
+  <button class="mc-btn tbtn" id="tJump">JUMP</button>
+  <button class="mc-btn small" id="tPause">❚❚</button>
+</div>
+
+<!-- TITLE / SETUP -->
+<div class="screen on" id="sTitle">
+  <div class="logo-wrap">
+    <div class="logo" id="logo">JOYEUX NOËL</div>
+    <div class="splash" id="splashTxt">Oh là là!</div>
+  </div>
+  <div class="logo-sub">L’ÉVASION DE NOËL · FIRST-PERSON 3D</div>
+  <div class="flagbar"><span></span><span></span><span></span></div>
+  <div class="mode-cards" id="modeCards"></div>
+  <div class="panel">
+    <h3 id="setupH"></h3>
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <div class="panel">
+    <h3>Question types</h3>
+    <div class="ticks" id="qtypes"></div>
+    <div class="status" id="setupStatus"></div>
+  </div>
+  <div class="panel">
+    <h3>Help</h3>
+    <div class="ticks"><label class="tick"><input type="checkbox" id="helpToggle"><span class="box"></span><span>Help button (vocab and grammar)<span class="ch">untick for assessment mode</span></span></label></div>
+  </div>
+  <div class="start-row"><button class="mc-btn big" id="startBtn">Start ▶</button><button class="mc-btn big" id="wbBtn">⚡ Quick practice: Word Blaster</button></div>
+  <div class="start-row"><a class="mc-btn" href="index.html">◀ The 2D village map</a><a class="mc-btn" href="PR-worksheet-verbes-de-noel.pdf" target="_blank" download>📄 PR worksheet (PDF)</a></div>
+  <div class="controls-line">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · mouse: look · <kbd>Space</kbd> jump · <kbd>Shift</kbd> run · <kbd>E</kbd> or click: use · <kbd>Esc</kbd> pause<br>
+    On a phone or tablet: move with the left stick, drag to look, and tap USE.
+  </div>
+  <div class="credit">Three cabins with five hiding places in each: 15 questions a game.<br>Christmas words from the Linguascope Joyeux Noël worksheet; the 20 verbs from the department’s -er verb list. Follow up with the PR worksheet.</div>
+</div>
+
+<!-- STORY -->
+<div class="screen" id="sStory">
+  <div class="story">
+    <h2 id="storyH"></h2>
+    <div class="when" id="storyWhen"></div>
+    <div id="storyBody"></div>
+    <div class="howto"><h4>HOW TO PLAY</h4><ol id="storyHow"></ol></div>
+    <button class="mc-btn big" id="beginBtn"></button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="screen" id="sPause">
+  <div class="story">
+    <h2>Pause</h2>
+    <p id="pauseInfo"></p>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <button class="mc-btn big" id="resumeBtn">Back to the game</button>
+      <button class="mc-btn big" id="quitBtn">Quit to the menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div class="screen" id="sQ"><div class="gui" id="qPanel"></div></div>
+
+<!-- THE END -->
+<div class="screen win" id="sWin">
+  <h2 id="winH"></h2>
+  <div class="stars" id="winStars"></div>
+  <div class="sub" id="winSub"></div>
+  <div class="score" id="winScore"></div>
+  <div class="panel" id="winBody"></div>
+  <div class="end-btns">
+    <button class="mc-btn big" id="againBtn">Play again (new questions)</button>
+    <button class="mc-btn big" id="nextBtn">Next mode ▶</button>
+    <button class="mc-btn big" id="changeBtn">Back to the menu</button>
+    <a class="mc-btn big" href="PR-worksheet-verbes-de-noel.pdf" target="_blank" download>📄 PR worksheet (PDF)</a>
+  </div>
+</div>
+
+<div id="loading"></div>
+<div id="noGL">This game needs WebGL. Try a recent version of Chrome, Edge, Firefox or Safari.</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// SHARED HELPERS FOR THE QUESTION BANKS
+// ════════════════════════════════════════════════════════════════
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const norm = s => String(s).toLowerCase().replace(/[’`´]/g, "'").replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').replace(/[.!?,]+$/, '').trim();
+const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const vowel = s => /^[aeéèêiîoôuûyh]/i.test(s);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// Typed answers: right, right but for accents, or wrong
+function checkTyped(q, typed) {
+  const t = norm(typed); if (!t) return null;
+  const ok = q.accept.map(norm);
+  if (ok.includes(t)) return 'ok';
+  if (ok.some(a => strip(a) === strip(t))) return 'accents';
+  return 'no';
+}
+// Up to three wrong options, all different from the right one
+function mcq(right, wrongs) {
+  const w = [...new Set(wrongs.filter(x => x && norm(x) !== norm(right)))];
+  return shuffle([{ text: right, ok: true }, ...shuffle(w).slice(0, 3).map(t => ({ text: t, ok: false }))]);
+}
+// Cycle through the ticked question types so a game gets a mix
+function typeCycler(mc, typed, mcKinds) {
+  let cyc = [];
+  return () => {
+    if (!cyc.length) cyc = typed && mc ? shuffle([...mcKinds, 'typed']) : typed ? ['typed'] : shuffle(mcKinds);
+    return cyc.shift();
+  };
+}
+
+// ════════════════════════════════════════════════════════════════
+// TEXTURES — 16×16 pixel tiles painted into one atlas
+// ════════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const nz = (c, a) => { const v = (rnd() - 0.5) * a; return [c[0] + v, c[1] + v, c[2] + v]; };
+const mulc = (c, s) => [c[0] * s, c[1] * s, c[2] * s];
+const CLEAR = [0, 0, 0, 0];
+const atlasCanvas = document.createElement('canvas');
+atlasCanvas.width = atlasCanvas.height = 256;
+const actx = atlasCanvas.getContext('2d');
+const atlasImg = actx.createImageData(256, 256);
+let tileN = 0;
+const TX = {};
+function paint(name, f) {
+  const i = tileN++; TX[name] = i;
+  const ox = (i % 16) * 16, oy = Math.floor(i / 16) * 16;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const c = f(x, y), p = ((oy + y) * 256 + ox + x) * 4;
+    atlasImg.data[p] = c[0]; atlasImg.data[p + 1] = c[1]; atlasImg.data[p + 2] = c[2]; atlasImg.data[p + 3] = c[3] === undefined ? 255 : c[3];
+  }
+  return i;
+}
+// A picture bigger than one tile, cut into tiles: name_0_0 … (column, row from the top)
+function paintBig(name, cols, rows, f) {
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) paint(`${name}_${c}_${r}`, (x, y) => f(c * 16 + x, r * 16 + y));
+}
+const tiles = (base, line, n) => (x, y) => (x % (n || 8) === 0 || y % (n || 8) === 0) ? nz(line, 8) : nz(base, 10);
+const framed = (inner, gold) => (x, y) => (x < 2 || x > 13 || y < 2 || y > 13) ? ((x + y) % 3 ? nz(gold || [196, 156, 60], 20) : nz([150, 110, 30], 10)) : inner(x, y);
+
+// ── Shared ──
+paint('plain', () => nz([246, 246, 246], 12));                               // people: tinted by vertex colour
+paint('face', (x, y) => {
+  if (y >= 6 && y <= 7 && (x === 4 || x === 11)) return [255, 255, 255];
+  if (y >= 6 && y <= 7 && (x === 5 || x === 10)) return [30, 22, 20];
+  if (y === 4 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) return [90, 70, 60];
+  if (y >= 10 && y <= 11 && x >= 6 && x <= 9) return [150, 70, 60];
+  return nz([246, 246, 246], 10);
+});
+paint('faceSleep', (x, y) => {
+  if (y === 7 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) return [40, 30, 26];
+  if (y >= 10 && y <= 12 && x >= 7 && x <= 8) return [90, 30, 30];
+  return nz([246, 246, 246], 10);
+});
+paint('faceMous', (x, y) => {
+  if (y >= 5 && y <= 6 && (x === 4 || x === 11)) return [255, 255, 255];
+  if (y >= 5 && y <= 6 && (x === 5 || x === 10)) return [30, 22, 20];
+  if (y >= 9 && y <= 10 && x >= 2 && x <= 13 && !(y === 9 && (x === 2 || x === 13))) return [40, 26, 18];
+  return nz([246, 246, 246], 10);
+});
+paint('faceGlasses', (x, y) => {
+  if (y >= 5 && y <= 8 && ((x >= 2 && x <= 6) || (x >= 9 && x <= 13))) return (y === 5 || y === 8 || x === 2 || x === 6 || x === 9 || x === 13) ? [20, 20, 20] : (x === 4 || x === 11) && y > 5 && y < 8 ? [30, 22, 20] : [230, 236, 240];
+  if (y >= 6 && y <= 7 && x >= 6 && x <= 9) return [20, 20, 20];
+  if (y === 11 && x >= 5 && x <= 10) return [120, 40, 40];
+  return nz([246, 246, 246], 10);
+});
+paint('jacket', (x, y) => ((x === 7 || x === 8) && y % 4 === 2) ? [220, 190, 80] : (x === 7 || x === 8) ? nz([200, 200, 210], 10) : nz([246, 246, 246], 8));
+paint('bandage', (x, y) => ((y + Math.floor(x / 4)) % 4 === 0) ? nz([170, 160, 130], 10) : nz([236, 228, 200], 14));
+paint('ceil', () => nz([238, 234, 226], 8));
+paint('lamp', (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); return d < 5 ? [255, 244 - d * 5, 200 - d * 8] : nz([238, 234, 226], 8); });
+paint('wallWhite', tiles([236, 236, 232], [206, 206, 200], 16));
+paint('door', (x, y) => { if (x < 2 || x > 13) return nz([96, 62, 34], 8); if (y >= 3 && y <= 6 && x >= 4 && x <= 11) return nz([150, 200, 230], 10); if (x === 11 && y === 9) return [220, 190, 80]; return nz([140, 92, 50], 12); });
+paint('wood', (x, y) => (y % 4 === 0) ? nz([112, 76, 44], 8) : nz([164, 116, 72], 12));
+paint('woodDark', (x, y) => (x === 0 || y === 0) ? nz([60, 38, 22], 6) : nz([96, 62, 36], 10));
+paint('cupboard', (x, y) => { if (x === 0 || x === 15 || y === 0 || y === 15 || x === 7 || x === 8) return nz([96, 64, 36], 8); if ((x === 5 || x === 10) && y === 7) return [220, 190, 80]; return nz([170, 120, 72], 12); });
+paint('steel', (x, y) => mulc(nz([200, 204, 212], 10), 0.9 + 0.1 * Math.sin(x * 0.9 + y * 0.2)));
+paint('glass', (x, y) => (x === 0 || y === 0 || x === 15 || y === 15) ? [150, 170, 180, 255] : (x === y + 3 || x === y + 4) ? [255, 255, 255, 140] : [190, 225, 240, 70]);
+paint('brick', (x, y) => { const off = Math.floor(y / 4) % 2 ? 4 : 0; return (y % 4 === 3 || (x + off) % 8 === 7) ? nz([200, 190, 170], 8) : nz([168, 72, 52], 20); });
+paint('grass', () => nz([96, 160, 70], 22));
+paint('leaves', (x, y) => rnd() < 0.12 ? CLEAR : nz([60, 130, 50], 40));
+paint('trunk', (x, y) => (x % 4 === 0) ? nz([70, 48, 30], 8) : nz([104, 74, 46], 12));
+paint('flag', (x) => x < 5 ? nz([0, 85, 164], 8) : x < 11 ? nz([248, 248, 248], 6) : nz([239, 65, 53], 8));
+paint('tarmac', () => nz([92, 92, 98], 14));
+paint('rope', (x, y) => (y >= 6 && y <= 8) ? nz([170, 20, 30], 10) : (x === 0 || x === 15) && y > 8 ? nz([200, 170, 60], 10) : CLEAR);
+
+// ── Joyeux Noël ──
+const N_RED = [196, 36, 44], N_GOLD = [232, 186, 60], N_GREEN = [40, 120, 60];
+paint('snow', () => nz([238, 243, 250], 10));
+paint('snowSide', (x, y) => y < (x % 3 === 0 ? 3 : 4) ? nz([238, 243, 250], 10) : nz([118, 82, 50], 16));
+paint('dirt', () => nz([118, 82, 50], 16));
+paint('logWall', (x, y) => { const r = y % 5; if (r === 4) return nz([70, 44, 24], 6); if (r === 0) return nz([128, 84, 46], 8); return nz([158, 106, 62], 14); });
+paint('roof', (x, y) => (y % 4 === 3 || (x + (Math.floor(y / 4) % 2) * 4) % 8 === 0) ? nz([110, 24, 28], 8) : nz([176, 40, 44], 14));
+paint('beams', (x) => (x % 8 === 0) ? nz([60, 38, 22], 6) : nz([96, 64, 38], 10));
+paint('pine', () => { const r = rnd(); if (r < 0.05) return [[220, 40, 40], [245, 205, 60], [70, 130, 230]][Math.floor(rnd() * 3)]; if (r < 0.09) return CLEAR; return nz([34, 96, 52], 34); });
+paint('forest', () => rnd() < 0.08 ? CLEAR : nz([30, 84, 48], 30));
+paint('pineSnow', (x, y) => y < 3 + (x % 4 === 1 ? 2 : 0) ? nz([240, 244, 250], 8) : rnd() < 0.08 ? CLEAR : nz([30, 84, 48], 30));
+paint('pineLock', (x, y) => { const d = Math.hypot(x - 7.5, y - 9); if (y >= 2 && y <= 4 && x >= 7 && x <= 8) return [200, 200, 200]; if (d < 4.5) return d < 1.6 && x < 7 ? [255, 250, 220] : nz([235, 190, 50], 18); return nz([34, 96, 52], 30); });
+const N_pres = (base, rib) => (x, y) => (x === 7 || x === 8 || y === 7 || y === 8) ? nz(rib, 10) : nz(base, 12);
+const N_presTop = (base, rib) => (x, y) => (Math.hypot(x - 5, y - 5) < 2.4 || Math.hypot(x - 10, y - 5) < 2.4) ? nz(rib, 12) : N_pres(base, rib)(x, y);
+paint('presR', N_pres(N_RED, N_GOLD)); paint('presRT', N_presTop(N_RED, N_GOLD));
+paint('presB', N_pres([50, 90, 200], [230, 230, 240])); paint('presBT', N_presTop([50, 90, 200], [230, 230, 240]));
+paint('presG', N_pres([46, 140, 70], [210, 40, 50])); paint('presGT', N_presTop([46, 140, 70], [210, 40, 50]));
+paint('chestFront', (x, y) => { if (x === 0 || x === 15 || y === 0 || y === 15) return nz([70, 44, 24], 6); if (y === 5) return nz([200, 160, 60], 10); if (y >= 6 && y <= 9 && x >= 6 && x <= 9) return (x === 7 || x === 8) && y === 8 ? [40, 30, 10] : nz([230, 186, 60], 10); return nz([150, 92, 48], 12); });
+paint('chestTop', (x, y) => (x === 0 || x === 15 || y === 0 || y === 15) ? nz([70, 44, 24], 6) : (y === 7 || y === 8) ? nz([200, 160, 60], 10) : nz([150, 92, 48], 12));
+paint('sack', (x, y) => (y < 3) ? nz([120, 84, 44], 10) : (y === 3 && x % 3 === 0) ? [220, 40, 40] : nz([186, 140, 86], 18));
+paint('sackTop', (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); if (d < 2) return nz([90, 60, 30], 8); if (d < 5 && (x + y) % 5 === 0) return [220, 40, 40]; return nz([186, 140, 86], 18); });
+paint('benchTop', (x, y) => { if (y >= 5 && y <= 6 && x >= 2 && x <= 9) return [120, 120, 130]; if (x >= 9 && x <= 11 && y >= 3 && y <= 8) return [90, 90, 100]; if (y >= 10 && y <= 11 && x >= 4 && x <= 12) return nz([200, 60, 60], 10); return (y % 5 === 0) ? nz([120, 82, 46], 8) : nz([186, 140, 90], 10); });
+paint('benchSide', (x, y) => (y < 3) ? nz([186, 140, 90], 10) : (x < 2 || x > 13 || y === 9) ? nz([96, 62, 36], 8) : CLEAR);
+paint('benchDrawer', (x, y) => (y < 3) ? nz([186, 140, 90], 10) : (x < 2 || x > 13) ? nz([96, 62, 36], 8) : (y >= 4 && y <= 9 && x >= 3 && x <= 12) ? ((x === 7 || x === 8) && y === 6 ? [235, 190, 60] : nz([150, 100, 56], 10)) : CLEAR);
+paint('hearth', (x, y) => {
+  if (y < 3 || x < 2 || x > 13) { const off = Math.floor(y / 4) % 2 ? 4 : 0; return (y % 4 === 3 || (x + off) % 8 === 7) ? nz([90, 80, 76], 8) : nz([150, 70, 52], 18); }
+  if (y > 12) return nz([60, 40, 30], 10);
+  const f = (16 - y) / 13 + (rnd() - 0.5) * 0.5 - Math.abs(x - 7.5) / 10;
+  return f > 0.75 ? [255, 236, 150] : f > 0.5 ? [255, 160, 40] : f > 0.3 ? [220, 70, 30] : nz([40, 24, 18], 10);
+});
+paint('stocking', (x, y) => {
+  if (y === 0 && x === 8) return [200, 170, 60];
+  if (y >= 1 && y <= 4 && x >= 5 && x <= 11) return nz([245, 245, 245], 6);
+  if (y >= 5 && y <= 10 && x >= 6 && x <= 11) return nz(N_RED, 14);
+  if (y >= 11 && y <= 14 && x >= 2 && x <= 11 && !(y === 14 && (x === 2 || x === 11)) && !(x < 5 && y === 11)) return nz(N_RED, 14);
+  return CLEAR;
+});
+paint('wreath', (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); if (y >= 11 && y <= 13 && x >= 6 && x <= 9) return nz(N_RED, 8); if (d > 3.2 && d < 7) return rnd() < 0.12 ? [220, 40, 40] : nz(N_GREEN, 30); return CLEAR; });
+paint('hay', (x, y) => (y === 4 || y === 11) ? nz([150, 110, 40], 10) : nz([222, 188, 92], 26));
+paint('hayTop', (x, y) => ((x * 3 + y * 7) % 11 === 0) ? nz([170, 130, 50], 10) : nz([226, 194, 100], 24));
+paint('straw', (x, y) => ((x + y * 3) % 7 === 0) ? nz([200, 160, 70], 12) : nz([150, 110, 64], 18));
+paint('stall', (x) => (x % 4 === 0) ? nz([84, 54, 30], 6) : nz([140, 96, 56], 12));
+paint('fence', (x, y) => (x <= 1 || x >= 14) ? nz([120, 84, 48], 8) : ((y >= 3 && y <= 4) || (y >= 10 && y <= 11)) ? nz([150, 106, 62], 10) : CLEAR);
+paint('bellT', (x, y) => {
+  if (y <= 2 && x >= 4 && x <= 11) return nz(N_RED, 8);
+  if (y >= 3 && y <= 12 && Math.abs(x - 7.5) < 2 + (y - 3) * 0.45) return x < 7 && y < 8 ? [255, 236, 150] : nz(N_GOLD, 16);
+  if (y >= 13 && y <= 14 && x >= 7 && x <= 8) return [80, 60, 20];
+  return CLEAR;
+});
+paint('sleighSide', (x, y) => (y < 2 || y > 13) ? nz(N_GOLD, 10) : ((x + y) % 6 === 0 && y > 4 && y < 11) ? nz(N_GOLD, 10) : nz([190, 30, 40], 12));
+paint('sleighTop', (x, y) => (x < 2 || x > 13 || y < 2 || y > 13) ? nz(N_GOLD, 10) : nz([120, 20, 30], 10));
+paint('windowNight', (x, y) => {
+  if (x < 2 || x > 13 || y < 2 || y > 13 || x === 7 || x === 8 || y === 7 || y === 8) return nz([96, 62, 36], 8);
+  if (y > 10) return nz([236, 242, 250], 6);
+  return (x * 7 + y * 13) % 17 === 0 ? [255, 250, 210] : nz([30, 44, 96], 10);
+});
+paint('rug', (x, y) => (x < 2 || x > 13 || y < 2 || y > 13) ? nz(N_GOLD, 12) : ((x + y) % 4 === 0) ? nz([150, 30, 36], 8) : nz([180, 40, 46], 10));
+paint('parchment', (x, y) => (x < 1 || x > 14 || y < 1 || y > 14) ? nz([140, 100, 56], 8) : ((y === 4 || y === 7 || y === 10) && x > 2 && x < 13 && (x * 5 + y) % 4 < 3) ? [70, 50, 40] : nz([240, 226, 186], 8));
+paint('starGold', (x, y) => { const a = Math.atan2(y - 8, x - 7.5), d = Math.hypot(x - 7.5, y - 8), r = 3 + 4 * Math.pow(Math.abs(Math.cos(a * 2.5 + Math.PI / 2)), 3); return d < r ? (d < 2 ? [255, 250, 200] : nz([250, 204, 50], 14)) : CLEAR; });
+actx.putImageData(atlasImg, 0, 0);
+
+// ════════════════════════════════════════════════════════════════
+// HOTBAR ICONS — little pixel drawings
+// ════════════════════════════════════════════════════════════════
+const ICON_SPEC = {
+  key: [['r', 2, 7, 8, 2, '#e8c040'], ['c', 11, 8, 3.4, '#e8c040'], ['c', 11, 8, 1.4, '#7a5a10'], ['r', 3, 9, 2, 3, '#e8c040'], ['r', 6, 9, 2, 2, '#e8c040']],
+};
+// 8 × 8 pixel pictures of the Christmas words (the same drawings as the 2D game)
+const PAL8 = { k: '#1b1b1b', w: '#f4f7fb', r: '#d12b2b', g: '#4caf3a', y: '#f5c518', b: '#8b5a2b', o: '#e8812a', l: '#2f6fd6', s: '#f2c29b', x: '#9e9e9e', X: '#4f4f4f' };
+const SP8 = {
+  bonhomme: '..kkkk..|.kkkkkk.|..wwww..|..kwwk..|..wwow..|.rrrrrr.|.wwwwww.|..wwww..',
+  etoile: '...yy...|...yy...|yyyyyyyy|.yyyyyy.|..yyyy..|.yy..yy.|yy....yy|........',
+  sapin: '...yy...|...gg...|..gggg..|.ggrggg.|..gggg..|.ggggyg.|gggggggg|...bb...',
+  chaussette: '..wwww..|..rrrr..|..rwrr..|..rrrr..|..rrwr..|rrrrrr..|rrrrrr..|.rrrr...',
+  cadeaux: '..y..y..|...yy...|rrryyrrr|rrryyrrr|yyyyyyyy|rrryyrrr|rrryyrrr|rrryyrrr',
+  renne: 'b.b..b.b|.bb..bb.|..bbbb..|..kbbk..|..bbbb..|..bkkb..|..bbbb..|..b..b..',
+  traineau: 'r.......|rr......|rrr..rrr|rrrrrrrr|rrrrrrr.|.y...y..|yyyyyyyy|........',
+  pere: '...rr...|..rrrr.w|.wwwwww.|.ssssss.|.skssks.|.wwwwww.|..wwww..|...ww...',
+  boule: '...yy...|...xx...|..llll..|.lwllll.|.llllll.|.llllll.|..llll..|........',
+  lutins: '...gg...|..gggg..|.ggggggy|.ssssss.|.skssks.|.ssrrss.|..gggg..|..g..g..',
+  cloche: '..rrrr..|...yy...|..yyyy..|..yyyy..|.yyyyyy.|.yyyyyy.|yyyyyyyy|...kk...',
+  carotte: '.....g.g|......g.|....oo..|...ooo..|..ooo...|.ooo....|oo......|o.......',
+};
+function drawIcon(name) {
+  const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d');
+  for (const s of ICON_SPEC[name] || []) {
+    x.fillStyle = s[s.length - 1]; x.beginPath();
+    if (s[0] === 'r') x.fillRect(s[1], s[2], s[3], s[4]);
+    else if (s[0] === 'c') { x.arc(s[1], s[2], s[3], 0, 7); x.fill(); }
+    else { x.strokeStyle = s[5]; x.lineWidth = 1.2; x.ellipse(s[1], s[2], s[3], s[4], 0, 0, 7); x.stroke(); }
+  }
+  return c.toDataURL();
+}
+const ICONS = {}; Object.keys(ICON_SPEC).forEach(k => ICONS[k] = drawIcon(k));
+Object.keys(SP8).forEach(k => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); SP8[k].split('|').forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = PAL8[ch]; x.fillRect(i * 2, j * 2, 2, 2); } })); ICONS[k] = c.toDataURL(); });
+
+// ════════════════════════════════════════════════════════════════
+// BLOCKS
+// ════════════════════════════════════════════════════════════════
+const B = {}, BL = [];
+let nextB = 0;
+function defB(name, tex, o) {
+  const id = nextB++; B[name] = id;
+  const t = (Array.isArray(tex) ? tex : [tex, tex, tex]).map(n => TX[n]);
+  BL[id] = Object.assign({ name, top: t[0], side: t[1], bottom: t[2], solid: true, opaque: true }, o || {});
+  return id;
+}
+const ALPHA = { opaque: false, alpha: true };
+defB('AIR', 'plain', { solid: false, opaque: false });
+defB('WATER', 'glass', { solid: false, opaque: false, liquid: true });     // the engine expects a WATER block
+defB('CEIL', 'ceil'); defB('LAMP', 'lamp', { emissive: true }); defB('WALLW', 'wallWhite'); defB('BRICK', 'brick'); defB('WOOD', 'wood'); defB('WOODD', 'woodDark');
+defB('STEEL', 'steel'); defB('GLASS', 'glass', ALPHA); defB('FLAG', 'flag'); defB('GRASS', 'grass'); defB('LEAVES', 'leaves', ALPHA); defB('TRUNK', 'trunk');
+defB('TARMAC', 'tarmac'); defB('ROPE', 'rope', ALPHA); defB('DOOR', 'door', { gate: true }); defB('CUPB', ['wood', 'cupboard', 'wood'], { lock: 'cupb' });
+// Joyeux Noël
+defB('SNOW', ['snow', 'snowSide', 'dirt']); defB('DIRT', 'dirt'); defB('LOGW', 'logWall'); defB('ROOF', ['snow', 'roof', 'roof']); defB('BEAMS', 'beams');
+defB('PINE', 'pine', ALPHA); defB('FOREST', ['pineSnow', 'forest', 'forest'], ALPHA); defB('PINEL', 'pineLock', { lock: 'boule' }); defB('STAR', 'starGold', Object.assign({ emissive: true }, ALPHA));
+for (const c of ['R', 'B', 'G']) { defB('PRES' + c, ['pres' + c + 'T', 'pres' + c, 'pres' + c], { lock: 'cadeau' }); defB('PRES' + c + 'D', ['pres' + c + 'T', 'pres' + c, 'pres' + c]); }
+defB('CHEST', ['chestTop', 'chestFront', 'wood'], { lock: 'coffre' }); defB('CHESTD', ['chestTop', 'chestFront', 'wood']);
+defB('SACK', ['sackTop', 'sack', 'sack'], { lock: 'sac' }); defB('SACKD', ['sackTop', 'sack', 'sack']);
+defB('BENCHL', ['benchTop', 'benchDrawer', 'wood'], Object.assign({ lock: 'etabli' }, ALPHA)); defB('BENCHD', ['benchTop', 'benchSide', 'wood'], ALPHA);
+defB('HEARTH', ['brick', 'hearth', 'brick'], { emissive: true });
+defB('STOCK', 'stocking', Object.assign({ lock: 'chaussette' }, ALPHA)); defB('STOCKD', 'stocking', ALPHA); defB('WREATH', 'wreath', ALPHA);
+defB('HAY', ['hayTop', 'hay', 'hayTop']); defB('HAYL', ['hayTop', 'hay', 'hayTop'], { lock: 'foin' }); defB('STRAW', 'straw'); defB('STALL', 'stall'); defB('FENCE', 'fence', ALPHA);
+defB('TROUGH', ['hayTop', 'stall', 'stall'], { lock: 'mangeoire' }); defB('TROUGHD', ['hayTop', 'stall', 'stall']);
+defB('BELL', 'bellT', Object.assign({ lock: 'cloche' }, ALPHA));
+defB('SLEIGH', ['sleighTop', 'sleighSide', 'sleighSide']); defB('WINN', ['logWall', 'windowNight', 'logWall']); defB('RUG', 'rug'); defB('PARCH', ['parchment', 'wood', 'wood']);
+const LOCK_NAME = {
+  cadeau: 'le cadeau (the present)', coffre: 'le coffre à jouets (the toy chest)', sac: 'le sac du Père Noël (Father Christmas’s sack)', etabli: 'l’établi (the workbench)',
+  chaussette: 'la chaussette (the stocking)', boule: 'la boule (the bauble)', foin: 'la botte de foin (the hay bale)', mangeoire: 'la mangeoire (the manger)', cloche: 'la cloche (the bell)',
+};
+
+// ════════════════════════════════════════════════════════════════
+// WORLD — each mode sets its own size
+// ════════════════════════════════════════════════════════════════
+const CS = 16;
+let W = 112, H = 32, D = 80, G = 4, NCX = 7, NCY = 2, NCZ = 5;
+let world = new Uint8Array(W * H * D);
+let LOCKS = [], lockMap = new Map(), GATES = [[], [], []], gateMap = new Map(), NOTES = new Map();
+const key3 = (x, y, z) => x + ',' + y + ',' + z;
+function setWorldSize(w, h, d, g) {
+  W = w; H = h; D = d; G = g; NCX = Math.ceil(W / CS); NCY = Math.ceil(H / CS); NCZ = Math.ceil(D / CS);
+  world = new Uint8Array(W * H * D);
+  if (typeof chunks !== 'undefined') { chunks.forEach(c => { if (c) { gl.deleteBuffer(c.vbo); gl.deleteBuffer(c.wbo); } }); chunks.length = 0; dirty.clear(); }
+}
+function getB(x, y, z) {
+  if (y < 0) return B.GRASS;
+  if (x < 0 || y >= H || z < 0 || x >= W || z >= D) return B.AIR;
+  return world[(y * D + z) * W + x];
+}
+function setRaw(x, y, z, b) { if (x < 0 || y < 0 || z < 0 || x >= W || y >= H || z >= D) return; world[(y * D + z) * W + x] = b; }
+function setB(x, y, z, b) { setRaw(x, y, z, b); markDirty(x, y, z); }
+function fill(x0, y0, z0, x1, y1, z1, b) {
+  for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
+    for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z++)
+      for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) setRaw(x, y, z, b);
+}
+function addLock(room, k, x, y, z, b) { setRaw(x, y, z, b); const L = { room, k, x, y, z, b, done: false }; LOCKS.push(L); lockMap.set(key3(x, y, z), L); return L; }
+function addGate(room, x0, y0, z0, x1, y1, z1, gb) {
+  for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { setRaw(x, y, z, gb || B.DOOR); GATES[room].push([x, y, z]); gateMap.set(key3(x, y, z), room); }
+}
+function addNote(x, y, z, b, note) { setRaw(x, y, z, b); NOTES.set(key3(x, y, z), note); }
+function resetWorldState() { LOCKS = []; lockMap = new Map(); GATES = [[], [], []]; gateMap = new Map(); NOTES = new Map(); }
+function tree(x, z, h) { fill(x, G, z, x, G + h - 1, z, B.TRUNK); fill(x - 2, G + h - 1, z - 2, x + 2, G + h, z + 2, B.LEAVES); fill(x - 1, G + h + 1, z - 1, x + 1, G + h + 1, z + 1, B.LEAVES); }
+
+// ── Shared layout for the Louvre and the school: four rooms in a row along x ──
+const RX = [4, 34, 64, 94, 110];
+const Z0 = 34, Z1 = 62;
+function rowRoom(r, o) {
+  const x0 = RX[r], x1 = RX[r + 1], h = o.h || 7;
+  fill(x0, G - 1, Z0, x1, G - 1, Z1, o.floor);
+  fill(x0, G, Z0, x1, G + h - 1, Z0, o.wall); fill(x0, G, Z1, x1, G + h - 1, Z1, o.wall);
+  if (r === 0) fill(x0, G, Z0, x0, G + h - 1, Z1, o.wall);
+  fill(x1, G, Z0, x1, G + h - 1, Z1, o.endWall || o.wall);
+  if (o.ceil !== false) {
+    fill(x0, G + h, Z0, x1, G + h, Z1, o.ceil || B.CEIL);
+    for (let x = x0 + 4; x < x1 - 2; x += 6) for (let z = Z0 + 5; z < Z1 - 2; z += 8) setRaw(x, G + h, z, B.LAMP);
+  }
+  if (r < 3 && o.gate !== false) addGate(r, x1, G, 47, x1, G + 2, 49, o.gateBlock);
+}
+
+// ════════════════════════════════════════════════════════════════
+// JOYEUX NOËL — the question bank
+// Christmas words: the Linguascope "Joyeux Noël" worksheet.
+// Verbs: the department's list of 20 -er verbs, their present-tense
+// endings, the personal pronouns, and avoir and être in the present.
+// ════════════════════════════════════════════════════════════════
+const sp8 = (k, cls) => { let r = ''; SP8[k].split('|').forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL8[ch]}"/>`; })); return `<svg class="p8 ${cls || ''}" viewBox="0 0 8 8" aria-hidden="true">${r}</svg>`; };
+// [with the article, English, picture, the noun alone, its article]
+const N_NOEL = [
+  ['le bonhomme de neige', 'the snowman', 'bonhomme', 'bonhomme de neige', 'le'], ['les lutins', 'the elves', 'lutins', 'lutins', 'les'], ['le traîneau', 'the sleigh', 'traineau', 'traîneau', 'le'],
+  ['la chaussette', 'the stocking', 'chaussette', 'chaussette', 'la'], ['la boule', 'the bauble', 'boule', 'boule', 'la'], ['l’étoile', 'the star', 'etoile', 'étoile', 'l’'],
+  ['le Père Noël', 'Father Christmas', 'pere', 'Père Noël', 'le'], ['les cadeaux', 'the presents', 'cadeaux', 'cadeaux', 'les'], ['le renne', 'the reindeer', 'renne', 'renne', 'le'],
+  ['le sapin', 'the Christmas tree', 'sapin', 'sapin', 'le'],
+].map(([fr, en, s, w, art]) => ({ fr, en, s, w, art }));
+// [verb, meaning, object, English verb, English verb with he/she, English object]
+const N_V20 = [
+  ['téléphoner', 'to call (on the phone) / ring', 'au Père Noël', 'call', 'calls', 'Father Christmas'], ['manger', 'to eat', 'la bûche de Noël', 'eat', 'eats', 'the Yule log'],
+  ['aimer', 'to love', 'la neige', 'love', 'loves', 'the snow'], ['travailler', 'to work', 'dans l’atelier', 'work', 'works', 'in the workshop'],
+  ['voyager', 'to travel', 'en traîneau', 'travel', 'travels', 'by sleigh'], ['regarder', 'to watch', 'un film de Noël', 'watch', 'watches', 'a Christmas film'],
+  ['nager', 'to swim', 'à la piscine', 'swim', 'swims', 'at the pool'], ['parler', 'to speak', 'aux rennes', 'speak', 'speaks', 'to the reindeer'],
+  ['étudier', 'to study', 'le français', 'study', 'studies', 'French'], ['écouter', 'to listen', 'des chants de Noël', 'listen to', 'listens to', 'carols'],
+  ['chanter', 'to sing', 'avec les lutins', 'sing', 'sings', 'with the elves'], ['danser', 'to dance', 'autour du sapin', 'dance', 'dances', 'around the tree'],
+  ['visiter', 'to visit', 'le pôle Nord', 'visit', 'visits', 'the North Pole'], ['commencer', 'to begin / start', 'le réveillon', 'start', 'starts', 'the Christmas Eve dinner'],
+  ['habiter', 'to live', 'au pôle Nord', 'live', 'lives', 'at the North Pole'], ['penser', 'to think', 'aux cadeaux', 'think', 'thinks', 'about the presents'],
+  ['détester', 'to hate', 'le froid', 'hate', 'hates', 'the cold'], ['aider', 'to help', 'le Père Noël', 'help', 'helps', 'Father Christmas'],
+  ['jouer', 'to play', 'dans la neige', 'play', 'plays', 'in the snow'], ['chercher', 'to look for', 'les cadeaux', 'look for', 'looks for', 'the presents'],
+];
+const N_GROUPS = [
+  { k: 'noel', name: 'Joyeux Noël: Christmas words', sub: 'le sapin, l’étoile, les lutins …' },
+  { k: 'pron', name: 'Personal pronouns', sub: 'je, tu, il, elle, nous, vous, ils, elles' },
+  { k: 'verbs', name: 'The 20 -er verbs: meanings', sub: 'téléphoner, voyager, étudier, commencer …' },
+  { k: 'er', name: 'The -er endings in the present', sub: 'je chante, nous voyageons, ils dansent' },
+  { k: 'ae', name: 'Avoir and être in the present', sub: 'j’ai, tu es, nous avons, ils sont' },
+];
+let N_pick = { noel: true, pron: true, verbs: true, er: true, ae: true };
+
+// ── Christmas words ──
+function N_noelHelp() {
+  return `<strong>Joyeux Noël</strong><table>${N_NOEL.map(x => `<tr><td>${sp8(x.s, 'tic')} ${esc(x.fr)}</td><td>${esc(x.en)}</td></tr>`).join('')}</table>` +
+    `<div class="note">le = masculine, la = feminine, l’ = before a vowel, les = plural.</div>`;
+}
+function N_voc(it, type) {
+  const others = shuffle(N_NOEL.filter(x => x !== it)), arts = ['le', 'la', 'l’', 'les'];
+  const withArt = a => a === 'l’' ? 'l’' + it.w : a + ' ' + it.w;
+  const q = { g: 'noel', type, topic: 'Joyeux Noël: Christmas words', answer: it.fr, en: it.en, revise: `${it.fr} = ${it.en}`, help: N_noelHelp() };
+  q.why = t => {
+    const x = N_NOEL.find(x => x !== it && (norm(x.fr) === norm(t) || norm(x.en) === norm(t)));
+    if (x) return `<em>${esc(x.fr)}</em> is ${esc(x.en)}.`;
+    if (norm(t) === norm(it.w)) return `Remember the article: <em>${esc(it.fr)}</em>.`;
+    if (norm(t).endsWith(norm(it.w))) return `${esc(it.w)} takes <em>${esc(it.art)}</em>: ${esc(it.fr)}.`;
+    return 'Look at the picture again.';
+  };
+  const pic = `<div class="q-pic">${sp8(it.s)}</div>`;
+  if (type === 'pic') { q.prompt = 'What is this in French?'; q.body = pic; q.opts = mcq(it.fr, [others[0].fr, others[1].fr, others[2].fr, withArt(pick(arts.filter(a => a !== it.art)))]); }
+  else if (type === 'fr2en') { q.prompt = 'What does this mean in English?'; q.body = `<div class="q-fr">${esc(it.fr)}</div>`; q.opts = mcq(it.en, others.slice(0, 3).map(x => x.en)); }
+  else if (type === 'art') {
+    q.prompt = 'Which word for “the”: le, la, l’ or les?';
+    q.body = pic + `<div class="q-fr"><span class="gap">&nbsp;?&nbsp;</span>${it.art === 'l’' ? '' : ' '}${esc(it.w)}</div><div class="q-en">${esc(it.en)}</div>`;
+    q.opts = arts.map(a => ({ text: a, ok: a === it.art }));
+    q.why = () => `${esc(it.w)} takes <em>${esc(it.art)}</em>: ${esc(it.fr)}.`;
+  } else { q.prompt = 'Type the French, with le, la, l’ or les.'; q.body = pic + `<div class="q-en">${esc(it.en)}</div>`; q.accept = [it.fr]; q.placeholder = 'e.g. le sapin'; }
+  return q;
+}
+
+// ── Personal pronouns ──
+const N_PR = ['je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils', 'elles'];
+const N_PR_EN = { je: 'I', tu: 'you (one friend)', il: 'he / it', elle: 'she / it', nous: 'we', vous: 'you (polite, or more than one)', ils: 'they (masculine or mixed)', elles: 'they (all feminine)' };
+// [who is speaking, the words a pronoun replaces, the rest, the pronoun, a tip, English]
+const N_PRON = [
+  ['', 'Le Père Noël', ' est fatigué.', 'il', '', 'Father Christmas is tired.'],
+  ['', 'La chaussette', ' est rouge.', 'elle', '', 'The stocking is red.'],
+  ['', 'Les lutins', ' chantent.', 'ils', '', 'The elves are singing.'],
+  ['', 'Les boules', ' sont bleues.', 'elles', '', 'The baubles are blue.'],
+  ['', 'Le renne et la boule', ' sont dans le traîneau.', 'ils', 'Masculine + feminine together = ils.', 'The reindeer and the bauble are in the sleigh.'],
+  ['', 'Toi et moi', ' dansons autour du sapin.', 'nous', 'Toi et moi = you and me = we.', 'You and I dance around the tree.'],
+  ['', 'Toi et le renne', ' voyagez en traîneau.', 'vous', 'More than one “you” = vous.', 'You and the reindeer travel by sleigh.'],
+  ['', 'Mon ami et moi', ' aimons Noël.', 'nous', '', 'My friend and I love Christmas.'],
+  ['To a friend:', '', ' aimes la neige ?', 'tu', 'tu = you, to one friend or someone in your family.', 'Do you like the snow?'],
+  ['About yourself:', '', ' cherche les cadeaux.', 'je', '', 'I am looking for the presents.'],
+  ['', 'L’étoile', ' est sur le sapin.', 'elle', '', 'The star is on the tree.'],
+  ['', 'Le sapin', ' est grand.', 'il', '', 'The tree is tall.'],
+  ['', 'Les cadeaux', ' sont sous le sapin.', 'ils', '', 'The presents are under the tree.'],
+  ['', 'Les étoiles', ' sont jaunes.', 'elles', '', 'The stars are yellow.'],
+  ['Politely, to Father Christmas:', '', ' travaillez beaucoup !', 'vous', 'vous = polite “you” for one adult, or “you” for a group.', 'You work a lot!'],
+  ['', 'Les lutins et les boules', ' sont verts.', 'ils', 'One masculine word in the group makes it ils.', 'The elves and the baubles are green.'],
+];
+function N_pronHelp() { return `<strong>Les pronoms personnels</strong><table>${N_PR.map(p => `<tr><td>${p}</td><td>${esc(N_PR_EN[p])}</td></tr>`).join('')}</table><div class="note">A group with one masculine word: <b>ils</b>. Only feminine words: <b>elles</b>.</div>`; }
+function N_pron(item, type) {
+  const [ctx, w, rest, a, tip, en] = item;
+  const q = { g: 'pron', type, topic: 'Personal pronouns', answer: cap(a) + rest, en, help: N_pronHelp(), revise: w ? `${w} → ${a}` : `${ctx.toLowerCase().replace(/:$/, '')}: ${a}` };
+  q.why = t => { const x = N_PR.find(p => norm(p) === norm(t)); return (x ? `<em>${esc(x)}</em> means “${esc(N_PR_EN[x])}”. ` : '') + esc(tip || (w ? `Is ${w.toLowerCase()} one or more? Masculine or feminine?` : 'Who is speaking? Who are they talking to?')); };
+  if (type === 'pron') {
+    q.prompt = w ? 'Which pronoun can replace the highlighted words?' : 'Which pronoun fills the gap?';
+    q.body = `${ctx ? `<div class="q-en">${esc(ctx)}</div>` : ''}<div class="q-fr">${w ? `<span class="hl">${esc(w)}</span>` : '<span class="gap">&nbsp;?&nbsp;</span>'}${esc(rest)}</div><div class="q-en">${esc(en)}</div>`;
+    q.opts = mcq(a, N_PR);
+  } else {
+    q.prompt = 'Type the pronoun.';
+    q.body = `<div class="q-fr"><span class="gap">&nbsp;?&nbsp;</span>${esc(rest)}</div><div class="q-en">${esc([ctx, w ? `Instead of: ${w}.` : '', en].filter(Boolean).join(' '))}</div>`;
+    q.accept = [a]; q.placeholder = 'je, tu, il, elle …';
+  }
+  return q;
+}
+
+// ── The 20 verbs ──
+function N_verbHelp() { return `<strong>Les 20 verbes en -er</strong><table>${N_V20.map(v => `<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join('')}</table>`; }
+function N_verb(v, type) {
+  const [inf, en] = v, others = shuffle(N_V20.filter(x => x !== v));
+  const q = { g: 'verbs', type, topic: 'The 20 -er verbs', answer: inf, en, revise: `${inf} = ${en}`, help: N_verbHelp() };
+  q.why = t => { const x = N_V20.find(x => norm(x[0]) === norm(t) || norm(x[1]) === norm(t)); return x ? `<em>${esc(x[0])}</em> means “${esc(x[1])}”.` : `Look for the -er verb that means “${esc(en)}”.`; };
+  if (type === 'v2en') { q.prompt = 'What does this verb mean?'; q.body = `<div class="q-fr">${esc(inf)}</div>`; q.opts = mcq(en, others.slice(0, 3).map(x => x[1])); }
+  else if (type === 'en2v') { q.prompt = 'Which French verb means this?'; q.body = `<div class="q-fr en">${esc(en)}</div>`; q.opts = mcq(inf, others.slice(0, 3).map(x => x[0])); }
+  else { q.prompt = 'Type the French verb (the -er infinitive).'; q.body = `<div class="q-fr en">${esc(en)}</div>`; q.accept = [inf]; q.placeholder = 'e.g. chanter'; q.wb = 'the French -er verb'; }
+  return q;
+}
+
+// ── The -er endings ──
+const N_END = ['e', 'es', 'e', 'ons', 'ez', 'ent'], N_PERS = ['je', 'tu', 'il / elle', 'nous', 'vous', 'ils / elles'];
+const N_erForm = (inf, p) => p === 3 && /ger$/.test(inf) ? inf.slice(0, -2) + 'eons' : p === 3 && /cer$/.test(inf) ? inf.slice(0, -3) + 'çons' : inf.slice(0, -2) + N_END[p];
+const N_SUBJ = [[['je', 'I']], [['tu', 'you']], [['il', 'he'], ['elle', 'she'], ['le renne', 'the reindeer'], ['le Père Noël', 'Father Christmas'], ['mon ami', 'my friend']],
+  [['nous', 'we']], [['vous', 'you (all)']], [['ils', 'they'], ['elles', 'they'], ['les lutins', 'the elves'], ['les rennes', 'the reindeer']]];
+function N_erHelp() {
+  return `<strong>The present tense of -er verbs</strong><div class="note">Take off -er, then add: e, es, e, ons, ez, ent.</div>` +
+    `<table>${['je chante', 'tu chantes', 'il / elle chante', 'nous chantons', 'vous chantez', 'ils / elles chantent'].map((f, i) => `<tr><td>${f}</td><td>${['I sing', 'you sing', 'he / she sings', 'we sing', 'you sing', 'they sing'][i]}</td></tr>`).join('')}</table>` +
+    `<div class="note">je + a vowel or h: <b>j’aime, j’écoute, j’étudie, j’habite, j’aide</b>. Nous <b>mangeons, nageons, voyageons</b> keep the e. Nous <b>commençons</b> takes a ç.</div>`;
+}
+function N_er(type) {
+  const p = Math.floor(Math.random() * 6), [s, sEn] = pick(N_SUBJ[p]), v = pick(N_V20), [inf, mean, obj, en1, en3, objEn] = v;
+  const f = N_erForm(inf, p), el = p === 0 && vowel(inf), subj = el ? 'J’' : cap(s) + ' ';
+  const q = { g: 'er', type, topic: 'The -er endings: ' + inf, help: N_erHelp() };
+  q.answer = `${subj}${f} ${obj}.`; q.en = `${cap(sEn)} ${p === 2 ? en3 : en1} ${objEn}.`; q.revise = `${el ? 'j’' : s + ' '}${f} (${inf}, ${mean})`;
+  q.why = t => {
+    const n = norm(t).replace(/^(j'|je |tu |il |elle |nous |vous |ils |elles )/, '');
+    if (n === norm(inf)) return 'Take off -er and add the right ending.';
+    if (p === 3 && n === norm(inf.slice(0, -2) + 'ons')) return /ger$/.test(inf) ? `Keep the e: nous <em>${esc(f)}</em>.` : `Add a ç: nous <em>${esc(f)}</em>.`;
+    const i = N_END.findIndex((e, k) => norm(N_erForm(inf, k)) === n);
+    return i >= 0 ? `<em>${esc(n)}</em> goes with <b>${N_PERS[i]}</b>. With ${esc(s)}, the ending is <b>-${N_END[p]}</b>.` : `Take off -er and add <b>-${N_END[p]}</b>.`;
+  };
+  q.body = `<div class="q-fr">${esc(subj)}<span class="gap">&nbsp;?&nbsp;</span> <i>(${esc(inf)})</i> ${esc(obj)}.</div><div class="q-en">${esc(q.en)}</div>`;
+  if (type === 'er') { q.prompt = 'Choose the right form of the verb.'; q.opts = mcq(f, [inf, ...N_END.map((e, k) => N_erForm(inf, k)), inf.slice(0, -2) + 'ons']); }
+  else { q.prompt = 'Type the right form of the verb in brackets.'; q.accept = [f, (el ? 'j’' : s + ' ') + f]; q.placeholder = 'e.g. chantons'; }
+  return q;
+}
+
+// ── Avoir and être ──
+const N_AV = ['ai', 'as', 'a', 'avons', 'avez', 'ont'], N_ET = ['suis', 'es', 'est', 'sommes', 'êtes', 'sont'];
+const N_AE = [
+  ['Je ___ un lutin.', 'e', 0, 'I am an elf.'], ['Tu ___ un cadeau !', 'a', 1, 'You have a present!'], ['Tu ___ très gentil.', 'e', 1, 'You are very kind.'],
+  ['Le Père Noël ___ fatigué.', 'e', 2, 'Father Christmas is tired.'], ['Elle ___ une chaussette rouge.', 'a', 2, 'She has a red stocking.'], ['Le renne ___ un nez noir.', 'a', 2, 'The reindeer has a black nose.'],
+  ['Nous ___ des cadeaux.', 'a', 3, 'We have presents.'], ['Nous ___ dans l’atelier.', 'e', 3, 'We are in the workshop.'], ['Vous ___ un traîneau ?', 'a', 4, 'Do you have a sleigh?'],
+  ['Vous ___ prêts ?', 'e', 4, 'Are you ready?'], ['Les rennes ___ rapides.', 'e', 5, 'The reindeer are fast.'], ['Les lutins ___ un sapin.', 'a', 5, 'The elves have a Christmas tree.'],
+  ['L’étoile ___ jaune.', 'e', 2, 'The star is yellow.'], ['Ils ___ froid.', 'a', 5, 'They are cold. French says “they have cold”: avoir froid.'],
+];
+function N_aeHelp() {
+  const P = ['j’', 'tu ', 'il / elle ', 'nous ', 'vous ', 'ils / elles '], Q = ['je ', 'tu ', 'il / elle ', 'nous ', 'vous ', 'ils / elles '];
+  return `<strong>Avoir (to have) and être (to be)</strong><table><tr><th>avoir</th><th>être</th></tr>${N_AV.map((a, i) => `<tr><td>${P[i]}${a}</td><td>${Q[i]}${N_ET[i]}</td></tr>`).join('')}</table><div class="note">Watch out: <b>avoir froid</b> = to be cold. J’ai froid !</div>`;
+}
+function N_ae(item, type) {
+  const [s, v, i, en] = item, same = v === 'a' ? N_AV : N_ET, other = v === 'a' ? N_ET : N_AV, a = same[i];
+  const q = { g: 'ae', type, topic: v === 'a' ? 'avoir (to have)' : 'être (to be)', answer: s.replace('___', a), en, help: N_aeHelp() };
+  q.revise = `${q.answer} = ${en}`;
+  q.body = `<div class="q-fr">${esc(s).replace('___', '<span class="gap">&nbsp;?&nbsp;</span>')}</div><div class="q-en">${esc(en)}</div>`;
+  q.why = t => {
+    const n = norm(t), ia = N_AV.findIndex(x => norm(x) === n), ie = N_ET.findIndex(x => norm(x) === n);
+    if (ia >= 0) return `<em>${esc(t)}</em> is avoir (to have), with ${N_PERS[ia]}.${i === 0 && ia === 0 ? ' And it is j’ai, never je ai.' : ''}`;
+    if (ie >= 0) return `<em>${esc(t)}</em> is être (to be), with ${N_PERS[ie]}.`;
+    return 'Read the English: is it “have” or “be”?';
+  };
+  if (type === 'ae') { q.prompt = 'Avoir or être? Choose the right form.'; q.opts = shuffle([{ text: a, ok: true }, ...[other[i], ...shuffle(same.filter(x => x !== a)).slice(0, 2)].map(t => ({ text: t, ok: false }))]); }
+  else { q.prompt = 'Type the right form of avoir or être.'; q.accept = [a, q.answer]; q.placeholder = 'e.g. sommes'; }
+  return q;
+}
+
+// ── Fifteen questions, spread evenly over the ticked topics, in this order ──
+const N_ORDER = ['noel', 'pron', 'verbs', 'er', 'ae'];
+function N_build(count, mc, typed) {
+  const MC = { noel: ['pic', 'fr2en', 'art'], pron: ['pron'], verbs: ['v2en', 'en2v'], er: ['er'], ae: ['ae'] };
+  const groups = N_ORDER.filter(k => N_pick[k]), qs = [];
+  if (!groups.length || (!mc && !typed)) return [];
+  groups.forEach((g, gi) => {
+    const want = Math.floor(count / groups.length) + (gi < count % groups.length ? 1 : 0);
+    const kinds = [...(mc ? MC[g] : []), ...(typed ? ['typed'] : [])], made = [], used = new Set();
+    let cyc = [];
+    for (let guard = 0; made.length < want && guard < 400; guard++) {
+      if (!cyc.length) cyc = shuffle(kinds);
+      const k = cyc.shift(), fresh = list => shuffle(list).find(x => !used.has(x)) || pick(list);
+      let q, it;
+      if (g === 'noel') { it = fresh(N_NOEL); q = N_voc(it, k); }
+      else if (g === 'pron') { it = fresh(N_PRON); q = N_pron(it, k === 'typed' ? 'typed' : 'pron'); }
+      else if (g === 'verbs') { it = fresh(N_V20); q = N_verb(it, k); }
+      else if (g === 'er') q = N_er(k === 'typed' ? 'typed' : 'er');
+      else { it = fresh(N_AE); q = N_ae(it, k === 'typed' ? 'typed' : 'ae'); }
+      if (made.some(x => x.answer === q.answer)) continue;
+      if (it) used.add(it);
+      made.push(q);
+    }
+    qs.push(...made);
+  });
+  return qs;
+}
+
+// ════════════════════════════════════════════════════════════════
+// THE GAME MODE · LE VILLAGE DU PÈRE NOËL
+// Three log cabins in a row, a snowy yard and the sleigh
+// ════════════════════════════════════════════════════════════════
+const NIGHT_SKY = [0.035, 0.06, 0.16], CABIN_SKY = [0.15, 0.1, 0.07];
+const rowRoomAt = p => { for (let r = 0; r < 4; r++) if (p.x < RX[r + 1]) return r; return 3; };
+const N3 = { sleigh: null, yard: [], snowT: 0 };
+// A fir tree: a short trunk and a snowy cone
+function pine(x, z, h, b) {
+  fill(x, G, z, x, G + 1, z, B.TRUNK);
+  for (let i = 0; i < h; i++) { const r = Math.round((h - 1 - i) * 0.5); fill(x - r, G + 2 + i, z - r, x + r, G + 2 + i, z + r, b || B.FOREST); }
+  setRaw(x, G + 2 + h, z, b || B.FOREST);
+}
+const N_ITEMS = [
+  [['un cadeau', 'a present', 'cadeaux'], ['un cadeau', 'a present', 'cadeaux'], ['un cadeau', 'a present', 'cadeaux'], ['un cadeau', 'a present', 'cadeaux'], ['un cadeau', 'a present', 'cadeaux']],
+  [['l’étoile', 'the star', 'etoile'], ['la boule', 'the bauble', 'boule'], ['la chaussette', 'the stocking', 'chaussette'], ['le sapin', 'the Christmas tree', 'sapin'], ['le bonhomme de neige', 'the snowman', 'bonhomme']],
+  [['une cloche', 'a bell', 'cloche'], ['une carotte', 'a carrot', 'carotte'], ['une cloche', 'a bell', 'cloche'], ['une carotte', 'a carrot', 'carotte'], ['une cloche', 'a bell', 'cloche']],
+];
+const ELF = { scale: 0.72, tunic: [0.2, 0.6, 0.25], legs: [0.85, 0.15, 0.15], hair: [0.55, 0.3, 0.12], elfHat: true };
+const SANTA = { tunic: [0.8, 0.1, 0.12], legs: [0.8, 0.1, 0.12], hair: [0.97, 0.97, 0.97], skin: [0.98, 0.84, 0.74], beard: true, bigBeard: true, belly: true, belt: true, santaHat: true };
+// The sleigh flies a big circle round the village
+function sleighPath(t) {
+  const a = 0.3 * t * t / (t + 1.5), R = 46, k = Math.min(1, t / 4.5), up = k * k * (3 - 2 * k);
+  const pos = [58 + R * Math.cos(a), G + 0.1 + up * 20 + Math.sin(t * 1.5) * 0.3 * up, 48.5 + R * Math.sin(a)];
+  return { pos, T: [-Math.sin(a), Math.cos(a)], O: [Math.cos(a), Math.sin(a)] };
+}
+
+const NOEL = {
+  key: 'noel', num: 1, title: 'Le village du Père Noël', grammar: 'Christmas words, pronouns, -er verbs, avoir and être', icon: 'key',
+  logo: 'JOYEUX NOËL', splash: ['Ho ho ho !', 'Vite, le traîneau !', 'Les lutins sont farceurs !', 'Il neige !'],
+  groups: N_GROUPS, picks: () => N_pick, setPicks: p => { N_pick = p; }, buildQs: N_build,
+  count: () => N_ORDER.filter(k => N_pick[k]).reduce((s, k) => s + { noel: 40, pron: 32, verbs: 60, er: 240, ae: 28 }[k], 0),
+  start: { x: 7.5, z: 48.5, yaw: Math.PI / 2 },
+  loading: 'Waking the reindeer…', found: 'Things found', unit: 'cabins', labels: ['CABANE I', 'CABANE II', 'CABANE III'],
+  lastMsg: 'All fifteen! The door to the yard is open. Run to the sleigh!',
+  rooms: [
+    { name: 'L’atelier du Père Noël', en: 'Father Christmas’s workshop', intro: 'The elves have hidden five presents in the workbench, the sacks and the toy chest.' },
+    { name: 'La cabane des lutins', en: 'the elves’ cabin', intro: 'Stockings, a big tree, a warm fire… and five hidden decorations.' },
+    { name: 'L’écurie des rennes', en: 'the reindeer stable', intro: 'The reindeer need their bells and their carrots. Look in the hay.' },
+  ],
+  final: { name: 'Le traîneau', en: 'the sleigh', intro: 'Jump into the sleigh! The reindeer are ready.' },
+  item: (r, k) => N_ITEMS[r][k],
+  story: {
+    h: 'La veille de Noël', when: 'LE PÔLE NORD · LE 24 DÉCEMBRE · 23H00',
+    body: '<p>It is Christmas Eve at the North Pole. <b>Le Père Noël</b> is ready to leave, but <b>les lutins farceurs</b>, the cheeky elves, have locked every door. They have hidden the presents, the decorations and the reindeer’s bells all over the village.</p>' +
+      '<p>Each hiding place opens only for someone who knows their French: <b>Christmas words</b>, <b>pronouns</b>, the <b>20 -er verbs</b> and their <b>endings</b>, and <b>avoir</b> and <b>être</b>.</p>' +
+      '<p>Find all fifteen things, then jump into the sleigh before midnight!</p>',
+    how: ['There are <b>three cabins</b>: l’atelier, la cabane des lutins and l’écurie des rennes. Each hides <b>5 things</b>.', '<b>✦ Golden sparkles</b> mark a present, a stocking, a toy chest, a bell or a hay bale. Press <b>E</b> (on a tablet, tap <b>USE</b>) and answer the question.',
+      'Watch the <b>endings</b>: nous chant<b>ons</b>, ils dans<b>ent</b>, nous voyag<b>e</b>ons. And remember <b>j’ai</b> but <b>je suis</b>.', 'With 5 things, the door to the next cabin opens. Then run to the sleigh in the yard!'],
+    btn: 'Ho ho ho ! ▶',
+  },
+  roomAt: rowRoomAt,
+  titleCam: t => [[50 + Math.sin(t) * 40, G + 20, 48 + Math.cos(t) * 40], [50, G + 6, 48]],
+  sky: r => (mode === 'title' || mode === 'finale' || r === 3) ? NIGHT_SKY : CABIN_SKY,
+  fog: r => mode === 'title' ? [24, 80] : mode === 'finale' ? [34, 120] : r === 3 ? [22, 80] : [24, 70],
+  build() {
+    setWorldSize(112, 32, 96, 4); resetWorldState(); seed = 2512; world.fill(0);
+    fill(0, 0, 0, W - 1, G - 2, D - 1, B.DIRT); fill(0, G - 1, 0, W - 1, G - 1, D - 1, B.SNOW);
+    // the forest all round
+    for (const [z0, z1] of [[4, 27], [69, 92]]) for (let z = z0; z <= z1; z += 6) for (let x = 3 + (z % 4); x < 110; x += 6 + Math.floor(rnd() * 3)) pine(x, z + Math.floor(rnd() * 3), 4 + Math.floor(rnd() * 5));
+    // three log cabins in a row
+    rowRoom(0, { floor: B.WOOD, wall: B.LOGW, ceil: B.BEAMS, h: 8 });
+    rowRoom(1, { floor: B.WOOD, wall: B.LOGW, ceil: B.BEAMS, h: 8 });
+    rowRoom(2, { floor: B.STRAW, wall: B.STALL, ceil: B.BEAMS, h: 8 });
+    for (let x = RX[0] + 3; x < RX[3] - 1; x += 5) if (x % 30 !== 4) { setRaw(x, G + 2, Z0, B.WINN); setRaw(x, G + 2, Z1, B.WINN); }
+    for (let k = 0; k <= 7; k++) fill(RX[0] - 1, G + 9 + k, Z0 - 1 + 2 * k, RX[3] + 1, G + 9 + k, Z1 + 1 - 2 * k, B.ROOF);   // a snowy roof
+    for (const x of [RX[1], RX[2], RX[3]]) setRaw(x, G + 4, 48, B.WREATH);
+    // I · the workshop
+    fill(10, G, 40, 20, G, 40, B.BENCHD); fill(10, G, 56, 20, G, 56, B.BENCHD);
+    addLock(0, 0, 15, G, 40, B.BENCHL);
+    [[6, G, 36, 'R'], [7, G, 36, 'G'], [6, G, 37, 'B'], [6, G + 1, 36, 'B'], [31, G, 59, 'R'], [30, G, 60, 'B'], [31, G, 60, 'G'], [31, G + 1, 60, 'R']].forEach(([x, y, z, c]) => setRaw(x, y, z, B['PRES' + c + 'D']));
+    addLock(0, 1, 24, G, 44, B.PRESR); setRaw(25, G, 44, B.PRESGD);
+    setRaw(8, G, 59, B.PRESGD); setRaw(9, G, 59, B.PRESRD); addLock(0, 2, 8, G + 1, 59, B.PRESB);
+    addLock(0, 3, 28, G, 37, B.SACK); setRaw(29, G, 37, B.SACKD); setRaw(28, G, 36, B.SACKD);
+    addLock(0, 4, 32, G, Z1 - 1, B.CHEST); setRaw(31, G, Z1 - 1, B.CHESTD);
+    addNote(21, G, 56, B.PARCH, { title: 'La liste du Père Noël', fr: 'Léa habite à Paris. Elle aime chanter. Tom habite à Londres. Il déteste le froid !', en: 'Léa lives in Paris. She loves singing. Tom lives in London. He hates the cold!', about: 'In France, children put their shoes by the fireplace on Christmas Eve. Le Père Noël fills them with presents.' });
+    // II · the elves' cabin
+    fill(43, G - 1, 44, 55, G - 1, 52, B.RUG);
+    fill(46, G, Z1, 52, G + 3, Z1, B.BRICK); fill(48, G, Z1, 50, G + 1, Z1, B.HEARTH); fill(46, G + 3, Z1 - 1, 52, G + 3, Z1 - 1, B.WOODD);
+    fill(48, G + 4, Z1, 50, G + 17, Z1, B.BRICK);
+    addLock(1, 0, 47, G + 2, Z1 - 1, B.STOCK); addLock(1, 1, 51, G + 2, Z1 - 1, B.STOCK);
+    setRaw(49, G, 41, B.TRUNK);
+    [[1, 2], [2, 2], [3, 1], [4, 1], [5, 0]].forEach(([dy, r]) => fill(49 - r, G + dy, 41 - r, 49 + r, G + dy, 41 + r, B.PINE));
+    setRaw(49, G + 6, 41, B.STAR);
+    addLock(1, 2, 51, G + 2, 41, B.PINEL);
+    setRaw(47, G, 39, B.PRESRD); setRaw(51, G, 43, B.PRESBD); setRaw(47, G, 43, B.PRESGD);
+    addLock(1, 3, 52, G, 44, B.PRESG);
+    addLock(1, 4, 37, G, Z0 + 1, B.CHEST); setRaw(38, G, Z0 + 1, B.CHESTD);
+    fill(58, G, 37, 60, G, 37, B.BENCHD);
+    addNote(59, G, 38, B.PARCH, { title: 'Le calendrier', fr: 'Le 24 décembre, nous commençons le réveillon. Nous mangeons la bûche de Noël.', en: 'On the 24th of December, we start Christmas Eve dinner. We eat the Yule log.', about: 'French families often have their big Christmas meal, le réveillon, late on the 24th. Dessert is often la bûche de Noël, a chocolate log cake.' });
+    // III · the reindeer stable
+    for (const x of [70, 76, 82, 88]) { fill(x, G, Z0 + 1, x, G + 1, Z0 + 5, B.FENCE); fill(x, G, Z1 - 5, x, G + 1, Z1 - 1, B.FENCE); }
+    [[66, G, 36], [66, G, 37], [66, G + 1, 36], [92, G, 60], [91, G, 60], [92, G + 1, 60]].forEach(([x, y, z]) => setRaw(x, y, z, B.HAY));
+    addLock(2, 0, 67, G, 36, B.HAYL); addLock(2, 1, 91, G, 59, B.HAYL);
+    fill(78, G, Z0 + 1, 80, G, Z0 + 1, B.TROUGHD); addLock(2, 2, 79, G, Z0 + 1, B.TROUGH);
+    addLock(2, 3, 85, G + 2, Z0 + 1, B.BELL); addLock(2, 4, 73, G + 2, Z1 - 1, B.BELL);
+    addNote(90, G, 42, B.PARCH, { title: 'Les rennes', fr: 'Les rennes habitent au pôle Nord. Ils adorent les carottes.', en: 'The reindeer live at the North Pole. They love carrots.', about: 'Real reindeer live in the far north. They are the only deer where the females grow antlers too.' });
+    // IV · the yard and the sleigh
+    rowRoom(3, { floor: B.SNOW, wall: B.FENCE, ceil: false, h: 3, endWall: B.FENCE });
+    fill(101, G, 46, 105, G + 1, 46, B.SLEIGH); fill(101, G, 51, 105, G + 1, 51, B.SLEIGH); fill(106, G, 46, 106, G + 2, 51, B.SLEIGH);
+    fill(101, G, 47, 105, G, 50, B.SLEIGH); setRaw(104, G + 1, 48, B.SACKD); setRaw(104, G + 1, 49, B.PRESRD); setRaw(105, G + 1, 48, B.PRESBD); setRaw(105, G + 1, 49, B.PRESGD);
+    pine(106, 37, 4, B.PINE); pine(106, 59, 4, B.PINE);
+  },
+  spawn(add) {
+    N3.yard = []; N3.snowT = 0;
+    add(Object.assign({ name: 'Le Père Noël', x: 26.5, z: 50.5, say: [['Ho ho ho ! Joyeux Noël !', 'Ho ho ho! Merry Christmas!'], ['Les lutins cherchent les cadeaux. Moi aussi !', 'The elves are looking for the presents. Me too!'], ['Je travaille beaucoup le 24 décembre.', 'I work a lot on the 24th of December.'], ['Tu aides les lutins ? Merci !', 'Are you helping the elves? Thank you!']] }, SANTA));
+    add(Object.assign({ name: 'Un lutin farceur', mode: 'loop', path: [[10.5, 45.5], [24.5, 45.5], [24.5, 52.5], [10.5, 52.5]], speed: 2.4, say: [['Hi hi hi ! Je cache les cadeaux !', 'Tee hee! I am hiding the presents!'], ['Nous sommes des lutins farceurs.', 'We are cheeky elves.'], ['Tu cherches un cadeau ? Il est… quelque part !', 'Are you looking for a present? It is… somewhere!']] }, ELF));
+    add(Object.assign({ name: 'Une lutine', x: 46.5, z: 57.5, h: Math.PI, fixedH: true, sit: true, tunic: [0.75, 0.15, 0.2], say: [['J’aime le feu. Il est chaud !', 'I love the fire. It is warm!'], ['Elle est jolie, l’étoile !', 'The star is pretty!']] }, ELF, { tunic: [0.75, 0.15, 0.2] }));
+    add(Object.assign({ name: 'Un lutin', x: 52.5, z: 57.5, h: Math.PI, fixedH: true, sit: true, say: [['Nous chantons des chants de Noël.', 'We are singing carols.'], ['Tu chantes avec nous ?', 'Are you singing with us?']] }, ELF));
+    add(Object.assign({ name: 'Un lutin', mode: 'loop', path: [[44.5, 37.5], [55.5, 37.5], [55.5, 45.5], [44.5, 45.5]], speed: 1.8, say: [['Nous dansons autour du sapin !', 'We are dancing around the tree!'], ['La boule est sur le sapin.', 'The bauble is on the tree.']] }, ELF));
+    const deer = (x, z, h, say) => add({ kind: 'renne', x, z, h, fixedH: true, say });
+    deer(73.5, 38.5, Math.PI, [['Je suis Comète. Je suis rapide !', 'I am Comet. I am fast!'], ['J’ai faim !', 'I am hungry!']]);
+    deer(85.5, 39.5, Math.PI, [['Nous voyageons ce soir !', 'We are travelling tonight!'], ['Tu as une carotte ?', 'Do you have a carrot?']]);
+    deer(79.5, 58.5, 0, [['Je suis Éclair. J’ai froid !', 'I am Lightning. I am cold!'], ['Où est ma cloche ?', 'Where is my bell?']]);
+    add(Object.assign({ name: 'Une lutine', mode: 'loop', path: [[67.5, 45.5], [90.5, 45.5], [90.5, 51.5], [67.5, 51.5]], speed: 2, tunic: [0.75, 0.15, 0.2], say: [['Les rennes sont prêts ? Pas encore !', 'Are the reindeer ready? Not yet!'], ['Les cloches sont dans l’écurie.', 'The bells are in the stable.']] }, ELF, { tunic: [0.75, 0.15, 0.2] }));
+    N3.yard.push(add(Object.assign({ name: 'Le Père Noël', x: 97.5, z: 40.5, say: [['Vite ! Monte dans le traîneau !', 'Quick! Get into the sleigh!'], ['Il est minuit moins cinq !', 'It is five to midnight!']] }, SANTA)));
+    add({ kind: 'snowman', name: 'Le bonhomme de neige', x: 97.5, z: 57.5, h: Math.PI / 2, fixedH: true, say: [['Bonsoir ! Je déteste le soleil.', 'Good evening! I hate the sun.'], ['J’adore la neige !', 'I love the snow!']] });
+    N3.yard.push(add({ kind: 'renne', x: 108.5, z: 47.5, h: Math.PI / 2, fixedH: true, say: [['Nous sommes prêts !', 'We are ready!']] }));
+    N3.yard.push(add({ kind: 'renne', x: 108.5, z: 49.5, h: Math.PI / 2, fixedH: true }));
+    N3.sleigh = add({ kind: 'sleigh', x: 103, z: 48.5, hidden: true, fixedH: true });
+  },
+  checks() { if (game.done[2] && roomAt() === 3 && P.x > 98.6 && Math.abs(P.z - 48.5) < 4.2) startFinale(); },
+  fx(dt, room) {
+    const out = mode === 'title' || mode === 'finale' || (game && room === 3 && mode !== 'win');
+    if (game && game.done[2] && mode === 'play' && Math.random() < 0.4) spawn(101 + Math.random() * 5, G + 1 + Math.random() * 2, 46 + Math.random() * 6, 0, 0.5, 0, 0.9, [1, 0.9, 0.3, 1], 0.08, 0);
+    if (!out) return;
+    const S = N3.sleigh, c = mode === 'finale' ? [S.x, S.y, S.z] : mode === 'title' ? [50, G, 48] : [P.x, P.y, P.z], rad = mode === 'title' ? 44 : 20;
+    N3.snowT += dt;
+    while (N3.snowT > 0.012) { N3.snowT -= 0.012; spawn(c[0] + (Math.random() - 0.5) * rad * 2, c[1] + 4 + Math.random() * 14, c[2] + (Math.random() - 0.5) * rad * 2, (Math.random() - 0.5) * 0.5, -1.4, (Math.random() - 0.5) * 0.5, 9, [1, 1, 1, 0.9], 0.07, 0); }
+  },
+  finaleLen: 16000,
+  onFinale() {
+    for (let x = 100; x <= 107; x++) for (let y = G; y <= G + 2; y++) for (let z = 45; z <= 52; z++) if (getB(x, y, z) !== B.AIR) { setB(x, y, z, B.AIR); }
+    burst(103.5, G + 1, 48.5, 80, [[1, 1, 1], [1, 0.85, 0.3], [0.9, 0.2, 0.2]], 6, 0.12);
+    N3.yard.forEach(n => n.hidden = true); N3.sleigh.hidden = false;
+    sfx.bell();
+    showSplash('JOYEUX NOËL', 'Le traîneau', 'the sleigh', 'Ho ho ho! Hold on tight…');
+  },
+  finaleCam(t) {
+    const S = N3.sleigh, { pos, T, O } = sleighPath(t);
+    S.x = pos[0]; S.y = pos[1]; S.z = pos[2]; S.h = headingTo(T[0], T[1]); S.phase = t * 9; S.moving = true;
+    return [[pos[0] - T[0] * 9 + O[0] * 6, pos[1] + 4, pos[2] - T[1] * 9 + O[1] * 6], [pos[0] + T[0] * 3, pos[1] + 1, pos[2] + T[1] * 3]];
+  },
+  verdict(s, n) {
+    const p = s / n;
+    if (p >= 0.87) return { stars: 3, h: 'Joyeux Noël !', quote: '“Ho ho ho! Every present found and every verb perfect. You are my best elf. Do not tell the others.” — Le Père Noël' };
+    if (p >= 0.65) return { stars: 2, h: 'Très bien !', quote: '“Very good! A few wrong endings, but the sleigh left on time.” — Le Père Noël' };
+    if (p >= 0.4) return { stars: 1, h: 'Pas mal.', quote: '“Not bad. Practise e, es, e, ons, ez, ent, and j’ai but je suis. The reindeer believe in you.” — Le Père Noël' };
+    return { stars: 0, h: 'Oh là là…', quote: '“The elves won this time! Revise your verbs and pronouns, then try again. I will wait. I am very patient.” — Le Père Noël' };
+  },
+  landmarks: [[19, G + 22, 48, 'L’atelier du Père Noël'], [49, G + 19, 62, 'La cabane des lutins'], [79, G + 13, 48, 'L’écurie des rennes']],
+};
+const MODES = [NOEL];
+
+// ── Reindeer, a snowman and the flying sleigh, drawn from boxes like the people ──
+const DEER_C = [0.55, 0.36, 0.2], DEER_D = [0.32, 0.2, 0.11], ANTLER = [0.86, 0.78, 0.6];
+function deerBody(n, ox, oz, run) {
+  nbox(n, ox, 0.95, oz, 0.42, 0.42, 1.0, DEER_C, TX.plain);
+  for (const [lx, lz, s] of [[-0.14, 0.36, 1], [0.14, 0.36, -1], [-0.14, -0.36, -1], [0.14, -0.36, 1]]) nbox(n, ox + lx, 0.4, oz + lz, 0.11, 0.78, 0.11, DEER_D, TX.plain, null, [0.78, oz + lz], run * s * 0.6);
+  nbox(n, ox, 1.3, oz + 0.45, 0.22, 0.5, 0.22, DEER_C, TX.plain);
+  nbox(n, ox, 1.58, oz + 0.62, 0.28, 0.28, 0.42, DEER_C, TX.plain);
+  nbox(n, ox, 1.52, oz + 0.85, 0.12, 0.1, 0.06, [0.12, 0.08, 0.06], TX.plain);
+  for (const s of [-1, 1]) { nbox(n, ox + s * 0.1, 1.9, oz + 0.55, 0.05, 0.4, 0.05, ANTLER, TX.plain); nbox(n, ox + s * 0.2, 2.02, oz + 0.55, 0.2, 0.05, 0.05, ANTLER, TX.plain); nbox(n, ox + s * 0.1, 1.98, oz + 0.65, 0.05, 0.05, 0.18, ANTLER, TX.plain); }
+  nbox(n, ox, 1.08, oz - 0.52, 0.12, 0.12, 0.06, [0.95, 0.95, 0.92], TX.plain);
+}
+function drawReindeer(n) { deerBody(n, 0, 0, n.moving ? Math.sin(n.phase) : Math.sin(n.phase * 0.5) * 0.05); }
+function drawSnowman(n) {
+  const S = [0.96, 0.97, 1];
+  nbox(n, 0, 0.4, 0, 0.8, 0.8, 0.8, S, TX.plain); nbox(n, 0, 1.1, 0, 0.6, 0.6, 0.6, S, TX.plain);
+  nbox(n, 0, 1.62, 0, 0.44, 0.44, 0.44, S, TX.plain, TX.face);
+  nbox(n, 0, 1.58, 0.3, 0.07, 0.07, 0.18, [0.92, 0.5, 0.15], TX.plain);
+  nbox(n, 0, 1.88, 0, 0.5, 0.05, 0.5, [0.08, 0.08, 0.1], TX.plain); nbox(n, 0, 2.04, 0, 0.34, 0.28, 0.34, [0.08, 0.08, 0.1], TX.plain);
+  nbox(n, 0, 1.37, 0, 0.5, 0.1, 0.5, [0.8, 0.12, 0.14], TX.plain);
+  for (const s of [-1, 1]) nbox(n, s * 0.5, 1.22, 0, 0.42, 0.05, 0.05, [0.4, 0.26, 0.14], TX.plain);
+}
+function drawSleigh(n) {
+  const R = [0.78, 0.1, 0.14], Y = [0.92, 0.74, 0.25], run = Math.sin(n.phase || 0);
+  nbox(n, 0, 0.55, 0, 1.3, 0.6, 2.2, R, TX.plain); nbox(n, 0, 1.05, -0.95, 1.3, 0.5, 0.3, R, TX.plain); nbox(n, 0, 0.95, 1.05, 1.3, 0.3, 0.2, R, TX.plain);
+  nbox(n, 0, 0.88, 0, 1.34, 0.06, 2.24, Y, TX.plain);
+  for (const s of [-1, 1]) { nbox(n, s * 0.55, 0.1, 0.1, 0.1, 0.08, 2.6, Y, TX.plain); nbox(n, s * 0.55, 0.3, -0.6, 0.08, 0.35, 0.08, Y, TX.plain); nbox(n, s * 0.55, 0.3, 0.6, 0.08, 0.35, 0.08, Y, TX.plain); }
+  nbox(n, 0, 1.15, -0.35, 0.62, 0.6, 0.45, R, TX.plain);
+  nbox(n, 0, 1.68, -0.35, 0.42, 0.42, 0.42, [0.98, 0.84, 0.74], TX.plain, TX.face);
+  nbox(n, 0, 1.47, -0.12, 0.44, 0.3, 0.08, [0.97, 0.97, 0.97], TX.plain);
+  nbox(n, 0, 1.9, -0.35, 0.5, 0.07, 0.5, [0.97, 0.97, 0.97], TX.plain); nbox(n, 0, 2.02, -0.38, 0.38, 0.18, 0.38, R, TX.plain); nbox(n, 0.12, 2.16, -0.5, 0.13, 0.13, 0.13, [0.97, 0.97, 0.97], TX.plain);
+  nbox(n, 0.35, 1.05, -0.8, 0.5, 0.6, 0.5, [0.6, 0.44, 0.26], TX.plain);
+  nbox(n, 0, 0.95, 2.2, 0.04, 0.04, 2.4, [0.3, 0.2, 0.1], TX.plain);
+  for (const [lx, lz] of [[-0.42, 2.6], [0.42, 2.6], [-0.42, 4.1], [0.42, 4.1]]) deerBody(n, lx, lz, run);
+}
+
+// WEBGL
+// ════════════════════════════════════════════════════════════════
+const canvas = $('gl');
+const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+if (!gl) $('noGL').style.display = 'grid';
+
+function compile(vs, fs) {
+  const p = gl.createProgram();
+  [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([t, src]) => {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  });
+  gl.linkProgram(p);
+  const info = { p, a: {}, u: {} };
+  const na = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES);
+  for (let i = 0; i < na; i++) { const n = gl.getActiveAttrib(p, i).name; info.a[n] = gl.getAttribLocation(p, n); }
+  const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < nu; i++) { const n = gl.getActiveUniform(p, i).name; info.u[n] = gl.getUniformLocation(p, n); }
+  return info;
+}
+let blockProg, pointProg, atlasTex;
+if (gl) {
+  blockProg = compile(`
+    attribute vec3 aPos; attribute vec2 aUV; attribute vec3 aCol;
+    uniform mat4 uMVP; uniform vec3 uEye; uniform vec2 uFog;
+    varying vec2 vUV; varying vec3 vCol; varying float vFog;
+    void main(){ gl_Position = uMVP * vec4(aPos,1.0); vUV = aUV; vCol = aCol;
+      vFog = clamp((distance(aPos,uEye) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); }`, `
+    precision mediump float;
+    uniform sampler2D uTex; uniform vec3 uFogCol; uniform float uAlpha; uniform float uLight;
+    varying vec2 vUV; varying vec3 vCol; varying float vFog;
+    void main(){ vec4 t = texture2D(uTex, vUV); if (t.a < 0.5) discard;
+      gl_FragColor = vec4(mix(t.rgb * vCol * uLight, uFogCol, vFog), uAlpha); }`);
+  pointProg = compile(`
+    attribute vec3 aPos; attribute vec4 aCol; attribute float aSize;
+    uniform mat4 uMVP; uniform float uScale; uniform vec3 uEye; uniform vec2 uFog;
+    varying vec4 vCol; varying float vFog;
+    void main(){ gl_Position = uMVP * vec4(aPos,1.0); gl_PointSize = max(1.0, aSize * uScale / gl_Position.w); vCol = aCol;
+      vFog = clamp((distance(aPos,uEye) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); }`, `
+    precision mediump float;
+    uniform vec3 uFogCol; varying vec4 vCol; varying float vFog;
+    void main(){ gl_FragColor = vec4(mix(vCol.rgb, uFogCol, vFog * 0.85), vCol.a); }`);
+  atlasTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+
+// ── Chunk meshing with per-vertex ambient occlusion ──
+const FACES = [];
+for (let d = 0; d < 3; d++) for (const s of [1, -1]) {
+  const n = [0, 0, 0]; n[d] = s;
+  FACES.push({ d, s, n, u: (d + 1) % 3, v: (d + 2) % 3, key: d === 1 ? (s > 0 ? 'top' : 'bottom') : 'side', shade: d === 1 ? (s > 0 ? 1.0 : 0.55) : d === 0 ? 0.82 : 0.7 });
+}
+const AOL = [0.48, 0.64, 0.82, 1.0];
+const isOpq = (x, y, z) => BL[getB(x, y, z)].opaque ? 1 : 0;
+const chunks = [];
+const dirty = new Set();
+function markDirty(x, y, z) {
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+    const cx = Math.floor((x + dx) / CS), cy = Math.floor((y + dy) / CS), cz = Math.floor((z + dz) / CS);
+    if (cx < 0 || cy < 0 || cz < 0 || cx >= NCX || cy >= NCY || cz >= NCZ) continue;
+    dirty.add((cy * NCZ + cz) * NCX + cx);
+  }
+}
+function pushFace(out, x, y, z, f, def, tint) {
+  const tile = def[f.key], tx = tile % 16, ty = Math.floor(tile / 16), e = 0.002;
+  const base = [x, y, z]; if (f.s > 0) base[f.d] += 1;
+  const nb = [x + f.n[0], y + f.n[1], z + f.n[2]];
+  const corners = f.s > 0 ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[0, 0], [0, 1], [1, 1], [1, 0]];
+  const vs = [], aos = [];
+  for (const [cu, cv] of corners) {
+    const p = base.slice(); p[f.u] += cu; p[f.v] += cv;
+    let ao = 3;
+    if (!def.emissive) {
+      const q1 = nb.slice(), q2 = nb.slice(), q3 = nb.slice();
+      q1[f.u] += cu ? 1 : -1; q2[f.v] += cv ? 1 : -1; q3[f.u] += cu ? 1 : -1; q3[f.v] += cv ? 1 : -1;
+      const s1 = isOpq(q1[0], q1[1], q1[2]), s2 = isOpq(q2[0], q2[1], q2[2]), c = isOpq(q3[0], q3[1], q3[2]);
+      ao = s1 && s2 ? 0 : 3 - (s1 + s2 + c);
+    }
+    const l = def.emissive ? 1.15 : f.shade * AOL[ao];
+    let hu, hv;
+    if (f.d === 0) { hu = cv; hv = cu; } else if (f.d === 2) { hu = cu; hv = cv; } else { hu = cv; hv = cu; }
+    const u = (tx + (hu ? 1 - e : e)) / 16, v = (ty + (hv ? e : 1 - e)) / 16;
+    vs.push([p[0], p[1], p[2], u, v, l * tint[0], l * tint[1], l * tint[2]]); aos.push(ao);
+  }
+  const order = aos[0] + aos[2] >= aos[1] + aos[3] ? [0, 1, 2, 0, 2, 3] : [1, 2, 3, 1, 3, 0];
+  for (const i of order) out.push(...vs[i]);
+}
+const NO_TINT = [1, 1, 1], DONE_TINT = [0.85, 1.12, 0.85];
+function buildChunk(ci) {
+  const cx = ci % NCX, cz = Math.floor(ci / NCX) % NCZ, cy = Math.floor(ci / (NCX * NCZ));
+  const o = [], w = [];
+  for (let y = cy * CS; y < cy * CS + CS; y++) for (let z = cz * CS; z < cz * CS + CS; z++) for (let x = cx * CS; x < cx * CS + CS; x++) {
+    const b = world[(y * D + z) * W + x]; if (!b) continue;
+    const def = BL[b];
+    let tint = NO_TINT;
+    if (def.lock || def.plate) { const L = lockMap.get(key3(x, y, z)); if (L && L.done) tint = DONE_TINT; }
+    for (const f of FACES) {
+      const n = getB(x + f.n[0], y + f.n[1], z + f.n[2]);
+      if (b === B.WATER) { if (n !== B.WATER && !BL[n].opaque) pushFace(w, x, y, z, f, def, NO_TINT); continue; }
+      if (BL[n].opaque) continue;
+      if (n === b && def.alpha) continue;
+      pushFace(o, x, y, z, f, def, tint);
+    }
+  }
+  let c = chunks[ci];
+  if (!c) c = chunks[ci] = { vbo: gl.createBuffer(), wbo: gl.createBuffer(), n: 0, wn: 0 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW); c.n = o.length / 8;
+  gl.bindBuffer(gl.ARRAY_BUFFER, c.wbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(w), gl.STATIC_DRAW); c.wn = w.length / 8;
+}
+function buildAll() { dirty.clear(); for (let i = 0; i < NCX * NCY * NCZ; i++) buildChunk(i); }
+
+// ── Matrices ──
+function persp(fovy, a, n, f) { const t = 1 / Math.tan(fovy / 2), nf = 1 / (n - f); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]; }
+function lookAt(e, c) {
+  let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = zz, xy = 0, xz = -zx; l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l;   // up = (0,1,0)
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  return [xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1];
+}
+function mmul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+
+// ── Particles (square points, like Minecraft's) ──
+const MAXP = 2500, parts = [];
+const pData = new Float32Array(MAXP * 8);
+let pBuf = null, lineBuf = null;
+if (gl) { pBuf = gl.createBuffer(); lineBuf = gl.createBuffer(); }
+function spawn(x, y, z, vx, vy, vz, life, col, size, grav, solidKill) {
+  if (parts.length >= MAXP) parts.shift();
+  parts.push({ x, y, z, vx, vy, vz, life, max: life, r: col[0], g: col[1], b: col[2], a: col[3] === undefined ? 1 : col[3], size, grav: grav || 0, kill: !!solidKill });
+}
+function burst(x, y, z, n, cols, speed, size) {
+  for (let i = 0; i < n; i++) {
+    const c = cols[Math.floor(Math.random() * cols.length)];
+    spawn(x, y, z, (Math.random() - .5) * speed, Math.random() * speed, (Math.random() - .5) * speed, 0.6 + Math.random() * 0.6, c, size || 0.09, 9);
+  }
+}
+// ════════════════════════════════════════════════════════════════
+// PEOPLE (and a mummy, some statues, pigeons and a snail)
+// ════════════════════════════════════════════════════════════════
+const rr = (a, b) => a + Math.random() * (b - a);
+const headingTo = (dx, dz) => Math.atan2(dx, -dz);
+const SKINS = [[0.96, 0.8, 0.64], [0.86, 0.66, 0.48], [0.66, 0.46, 0.32], [0.98, 0.86, 0.74], [0.5, 0.34, 0.24]];
+const HAIRS = [[0.25, 0.16, 0.1], [0.1, 0.08, 0.07], [0.55, 0.52, 0.5], [0.5, 0.26, 0.12], [0.8, 0.62, 0.3]];
+const CLOTHES = [[0.2, 0.3, 0.55], [0.55, 0.15, 0.2], [0.25, 0.45, 0.3], [0.5, 0.4, 0.6], [0.7, 0.6, 0.4], [0.3, 0.3, 0.34]];
+let npcs = [], npcBuf = null;
+if (gl) npcBuf = gl.createBuffer();
+function person(o) {
+  const n = Object.assign({ kind: 'human', mode: 'idle', path: null, seg: 0, speed: 2, x: 0, y: G, z: 0, h: 0,
+    phase: Math.random() * 6, hidden: false, moving: false, tunic: pick(CLOTHES), skin: pick(SKINS), hair: pick(HAIRS), legs: [0.18, 0.18, 0.22],
+    tile: TX.plain, armsUp: false, sit: false, fixedH: false, say: null, line: 0 }, o);
+  if (n.path) { n.x = n.path[0][0]; n.z = n.path[0][1]; n.h = headingTo(n.path[1][0] - n.x, n.path[1][1] - n.z); }
+  if (n.say) n.line = Math.floor(Math.random() * n.say.length);
+  return n;
+}
+function spawnNpcs() { npcs = []; MODE.spawn(o => { const n = person(o); npcs.push(n); return n; }); }
+function turnTo(n, h, dt, rate) { let d = h - n.h; d = Math.atan2(Math.sin(d), Math.cos(d)); n.h += d * Math.min(1, dt * rate); }
+function settleY(n, dt) {
+  if (n.kind === 'voice' || n.statue) return;
+  const fx = Math.floor(n.x), fz = Math.floor(n.z), fy = Math.floor(n.y + 0.01);
+  const s = y => BL[getB(fx, y, fz)].solid;
+  let ty = n.y;
+  if (s(fy)) { if (!s(fy + 1)) ty = fy + 1; }
+  else { let y = fy - 1; while (y > fy - 6 && !s(y)) y--; if (s(y)) ty = y + 1; }
+  n.y += (ty - n.y) * Math.min(1, dt * 14);
+}
+function npcStep(n, dt) {
+  if (n.kind === 'sleigh') return;
+  if (n.mode === 'idle') {
+    n.moving = false; n.phase += dt * 3;
+    if (!n.fixedH && game && Math.hypot(P.x - n.x, P.z - n.z) < 8 && Math.abs(P.y - n.y) < 3) turnTo(n, headingTo(P.x - n.x, P.z - n.z), dt, 4);
+    settleY(n, dt); return;
+  }
+  const p = n.path, tgt = p[(n.seg + 1) % p.length];
+  const dx = tgt[0] - n.x, dz = tgt[1] - n.z, d = Math.hypot(dx, dz), step = n.speed * dt;
+  if (d > 1e-4) turnTo(n, headingTo(dx, dz), dt, n.kind === 'snail' ? 2 : 10);
+  if (d <= step) { n.x = tgt[0]; n.z = tgt[1]; n.seg = (n.seg + 1) % p.length; }
+  else { n.x += dx / d * step; n.z += dz / d * step; }
+  n.moving = true; n.phase += dt * n.speed * (n.kind === 'bird' ? 6 : 2.2);
+  settleY(n, dt);
+}
+const BOX_F = [[[4, 5, 7, 6], 0.92], [[1, 0, 2, 3], 0.86], [[5, 1, 3, 7], 0.74], [[0, 4, 6, 2], 0.74], [[6, 7, 3, 2], 1.0], [[0, 1, 5, 4], 0.55]];
+const nv = [];
+function nbox(n, cx, cy, cz, sx, sy, sz, col, tile, front, piv, rx, ry) {
+  const sh = Math.sin(n.h), ch = Math.cos(n.h), pts = [], k = n.scale || 1;
+  if (k !== 1) { cx *= k; cy *= k; cz *= k; sx *= k; sy *= k; sz *= k; if (piv) piv = [piv[0] * k, piv[1] * k]; }
+  for (let i = 0; i < 8; i++) {
+    let lx = cx + (i & 1 ? sx : -sx) / 2, ly = cy + (i & 2 ? sy : -sy) / 2, lz = cz + (i & 4 ? sz : -sz) / 2;
+    if (rx) { const dy = ly - piv[0], dz = lz - piv[1], c = Math.cos(rx), s = Math.sin(rx); ly = piv[0] + c * dy - s * dz; lz = piv[1] + s * dy + c * dz; }
+    if (ry) { const dz = lz - piv[1], c = Math.cos(ry), s = Math.sin(ry), x0 = lx; lx = c * x0 - s * dz; lz = piv[1] + s * x0 + c * dz; }
+    pts.push([n.x + ch * lx + sh * lz, n.y + ly, n.z + sh * lx - ch * lz]);
+  }
+  BOX_F.forEach(([ci, shade], fi) => {
+    const t = fi === 0 && front != null ? front : tile;
+    const u0 = (t % 16) / 16 + 0.002, v0 = Math.floor(t / 16) / 16 + 0.002, u1 = u0 + 1 / 16 - 0.004, v1 = v0 + 1 / 16 - 0.004;
+    const uv = [[u0, v1], [u1, v1], [u1, v0], [u0, v0]];
+    for (const k of [0, 1, 2, 0, 2, 3]) { const p = pts[ci[k]]; nv.push(p[0], p[1], p[2], uv[k][0], uv[k][1], col[0] * shade, col[1] * shade, col[2] * shade); }
+  });
+}
+function drawHuman(n) {
+  const run = n.moving ? Math.sin(n.phase) : 0;
+  const drop = n.sit ? (n.drop || -0.45) : 0, b = (n.moving ? Math.abs(Math.cos(n.phase)) * 0.07 : 0) + drop;
+  const legA = n.sit ? -1.45 : run * 0.55;
+  let armL, armR;
+  if (n.armsOut) { armL = armR = -1.45 + Math.sin(n.phase) * 0.08; }
+  else if (n.armsUp) { const w = Math.sin(n.phase * 1.6) * 0.35; armL = -2.75 + w; armR = -2.75 - w; }
+  else if (n.moving) { armL = -run * 0.6; armR = run * 0.6; }
+  else armL = armR = Math.sin(n.phase) * 0.04;
+  const W0 = n.belly ? 0.64 : 0.52, P0 = TX.plain;
+  nbox(n, -0.12, 0.375 + drop, 0, 0.2, 0.75, 0.22, n.legs, n.tile === TX.bandage ? n.tile : P0, null, [0.75 + drop, 0], legA);
+  nbox(n, 0.12, 0.375 + drop, 0, 0.2, 0.75, 0.22, n.legs, n.tile === TX.bandage ? n.tile : P0, null, [0.75 + drop, 0], n.sit ? legA : -legA);
+  nbox(n, 0, 1.0 + b, n.belly ? 0.04 : 0, W0, 0.72, n.belly ? 0.42 : 0.3, n.tunic, n.tile);
+  nbox(n, -W0 / 2 - 0.09, 1.03 + b, 0, 0.17, 0.6, 0.17, n.tunic, n.tile === TX.bandage ? n.tile : P0, null, [1.3 + b, 0], armL);
+  nbox(n, W0 / 2 + 0.09, 1.03 + b, 0, 0.17, 0.6, 0.17, n.tunic, n.tile === TX.bandage ? n.tile : P0, null, [1.3 + b, 0], armR);
+  if (n.wings) { nbox(n, -0.32, 1.4 + b, -0.32, 0.12, 0.9, 0.5, n.tunic, P0, null, [1.4 + b, -0.2], -0.5); nbox(n, 0.32, 1.4 + b, -0.32, 0.12, 0.9, 0.5, n.tunic, P0, null, [1.4 + b, -0.2], -0.5); }
+  if (n.headless) return;
+  nbox(n, 0, 1.58 + b, 0, 0.44, 0.44, 0.44, n.skin, n.tile === TX.bandage ? n.tile : P0, n.face != null ? n.face : TX.face);
+  nbox(n, 0, 1.83 + b, -0.02, 0.47, 0.08, 0.48, n.hair, P0);
+  nbox(n, 0, n.longHair ? 1.5 + b : 1.62 + b, -0.215, 0.47, n.longHair ? 0.6 : 0.38, 0.06, n.hair, P0);
+  if (n.toque) { nbox(n, 0, 1.92 + b, 0, 0.46, 0.12, 0.46, [0.98, 0.98, 0.98], P0); nbox(n, 0, 2.17 + b, 0, 0.58, 0.4, 0.58, [1, 1, 1], P0); }
+  if (n.cap) { nbox(n, 0, 1.88 + b, 0, 0.5, 0.1, 0.5, n.tunic, P0); nbox(n, 0, 1.84 + b, 0.27, 0.46, 0.04, 0.16, [0.1, 0.1, 0.1], P0); }
+  if (n.tophat) { nbox(n, 0, 1.88 + b, 0, 0.6, 0.05, 0.6, [0.08, 0.08, 0.1], P0); nbox(n, 0, 2.08 + b, 0, 0.4, 0.4, 0.4, [0.08, 0.08, 0.1], P0); }
+  if (n.beard) nbox(n, 0, 1.42 + b, 0.2, 0.4, 0.18, 0.08, n.hair, P0);
+  if (n.bigBeard) nbox(n, 0, 1.34 + b, 0.21, 0.46, 0.34, 0.08, n.hair, P0);
+  if (n.belt) { nbox(n, 0, 0.8 + b, 0.04, 0.66, 0.08, 0.44, [0.1, 0.1, 0.1], P0); nbox(n, 0, 0.8 + b, 0.26, 0.14, 0.1, 0.02, [0.92, 0.74, 0.25], P0); }
+  if (n.santaHat) { nbox(n, 0, 1.86 + b, 0, 0.52, 0.08, 0.52, [0.97, 0.97, 0.97], P0); nbox(n, 0, 1.98 + b, -0.03, 0.44, 0.16, 0.44, n.tunic, P0); nbox(n, 0, 2.12 + b, -0.12, 0.28, 0.14, 0.28, n.tunic, P0); nbox(n, 0.08, 2.24 + b, -0.24, 0.13, 0.13, 0.13, [0.97, 0.97, 0.97], P0); }
+  if (n.elfHat) { nbox(n, 0, 1.9 + b, 0, 0.48, 0.12, 0.48, n.tunic, P0); nbox(n, 0, 2.04 + b, -0.03, 0.34, 0.16, 0.34, n.tunic, P0); nbox(n, 0, 2.18 + b, -0.08, 0.2, 0.14, 0.2, n.tunic, P0); nbox(n, 0, 2.3 + b, -0.16, 0.1, 0.1, 0.1, [0.97, 0.3, 0.3], P0); for (const sd of [-1, 1]) nbox(n, sd * 0.26, 1.62 + b, 0, 0.08, 0.16, 0.08, n.skin, P0); }
+}
+function drawSnail(n) {
+  const wob = n.moving ? Math.sin(n.phase * 3) * 0.02 : 0;
+  nbox(n, 0, 0.06, 0.05 + wob, 0.2, 0.12, 0.6, [0.72, 0.66, 0.5], TX.plain);
+  nbox(n, 0, 0.16, 0.32, 0.16, 0.16, 0.12, [0.72, 0.66, 0.5], TX.plain, TX.face);
+  nbox(n, 0, 0.3, -0.06, 0.24, 0.32, 0.34, [0.62, 0.36, 0.18], TX.plain);
+  nbox(n, 0, 0.5, 0.05, 0.12, 0.04, 0.12, [0.15, 0.1, 0.06], TX.plain);
+}
+function drawBird(n) {
+  const hop = n.moving ? Math.abs(Math.sin(n.phase)) * 0.06 : 0, peck = n.moving ? 0 : Math.max(0, Math.sin(n.phase * 2)) * 0.6;
+  nbox(n, 0, 0.22 + hop, 0, 0.22, 0.2, 0.36, [0.48, 0.52, 0.58], TX.plain);
+  nbox(n, 0, 0.36 + hop, 0.18, 0.16, 0.16, 0.16, [0.4, 0.46, 0.52], TX.plain, null, [0.3 + hop, 0.1], peck);
+  nbox(n, 0, 0.34 + hop, 0.29, 0.06, 0.04, 0.08, [0.9, 0.7, 0.2], TX.plain, null, [0.3 + hop, 0.1], peck);
+  nbox(n, 0, 0.2 + hop, -0.24, 0.16, 0.06, 0.16, [0.3, 0.34, 0.4], TX.plain);
+  nbox(n, -0.05, 0.06, 0, 0.03, 0.12, 0.03, [0.9, 0.6, 0.3], TX.plain); nbox(n, 0.05, 0.06, 0, 0.03, 0.12, 0.03, [0.9, 0.6, 0.3], TX.plain);
+}
+function drawNpcs(eye) {
+  nv.length = 0;
+  for (const n of npcs) {
+    if (n.hidden || n.kind === 'voice' || Math.abs(n.x - eye[0]) + Math.abs(n.z - eye[2]) > 80) continue;
+    if (n.kind === 'snail') drawSnail(n); else if (n.kind === 'bird') drawBird(n); else if (n.kind === 'renne') drawReindeer(n); else if (n.kind === 'snowman') drawSnowman(n); else if (n.kind === 'sleigh') drawSleigh(n); else drawHuman(n);
+  }
+  return nv.length / 8;
+}
+// ── Speech bubble over the nearest person ──
+let sayN = null, sayT = 0;
+function updateSay(mvp, eye, dt) {
+  const el = $('say'), m = mvp;
+  if (mode !== 'play') { el.style.display = 'none'; sayN = null; return; }
+  // The nearest person you can actually see gets the bubble
+  const near = npcs.filter(n => !n.hidden && n.say && Math.hypot(n.x - P.x, n.y - P.y, n.z - P.z) < 7 * (n.scale || 1))
+    .sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
+  let best = null, sx = 0, sy = 0;
+  for (const n of near) {
+    const hx = n.x, hy = n.y + (n.kind === 'snail' || n.kind === 'bird' ? 0.9 : (n.sit ? 1.75 : 2.2) * (n.scale || 1)), hz = n.z;
+    const cw = m[3] * hx + m[7] * hy + m[11] * hz + m[15];
+    if (cw < 0.2) continue;
+    const cx = (m[0] * hx + m[4] * hy + m[8] * hz + m[12]) / cw, cy = (m[1] * hx + m[5] * hy + m[9] * hz + m[13]) / cw;
+    if (Math.abs(cx) > 0.95 || cy > 0.95 || cy < -0.9) continue;
+    const dx = hx - eye[0], dy = hy - 0.5 - eye[1], dz = hz - eye[2], dl = Math.hypot(dx, dy, dz);
+    const hit = raycast(eye[0], eye[1], eye[2], dx / dl, dy / dl, dz / dl, dl);
+    if (hit && Math.hypot(hit.x + .5 - eye[0], hit.y + .5 - eye[1], hit.z + .5 - eye[2]) < dl - 0.9) continue;
+    best = n; sx = cx; sy = cy; break;
+  }
+  if (!best) { el.style.display = 'none'; sayN = null; return; }
+  if (best !== sayN) { sayN = best; sayT = 3.5; }
+  else if ((sayT -= dt) < 0) { sayT = 3.5; best.line = (best.line + 1) % best.say.length; }
+  const [l, e] = best.say[best.line];
+  if ($('sayL').textContent !== l) { $('sayL').textContent = l; $('sayE').textContent = e; }
+  el.style.display = 'block';
+  el.style.left = ((sx * 0.5 + 0.5) * innerWidth) + 'px';
+  el.style.top = ((0.5 - sy * 0.5) * innerHeight - 6) + 'px';
+}
+
+// ════════════════════════════════════════════════════════════════
+// AUDIO — small synthesised effects
+// ════════════════════════════════════════════════════════════════
+let AC = null, noiseBuf = null;
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { AC = null; }
+}
+function tone(freq, dur, type, vol, slide, delay) {
+  if (!AC) return; const t = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'square'; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.linearRampToValueAtTime(freq + slide, t + dur);
+  g.gain.setValueAtTime(vol || 0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, vol, freq, delay) {
+  if (!AC) return; const t = AC.currentTime + (delay || 0);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t); s.stop(t + dur + 0.05);
+}
+const sfx = {
+  click: () => tone(700, 0.05, 'square', 0.03),
+  right: () => { tone(523, 0.1, 'square', 0.05); tone(659, 0.1, 'square', 0.05, 0, 0.09); tone(784, 0.22, 'square', 0.05, 0, 0.18); },
+  wrong: () => { tone(220, 0.16, 'sawtooth', 0.05, -40); tone(160, 0.3, 'sawtooth', 0.05, -60, 0.16); },
+  unlock: () => { noise(0.12, 0.25, 900); tone(880, 0.12, 'triangle', 0.08, 0, 0.08); tone(1318, 0.3, 'triangle', 0.08, 0, 0.18); },
+  gate: () => { noise(0.18, 0.25, 260); tone(90, 0.15, 'sawtooth', 0.04, -20); },
+  step: () => noise(0.05, 0.03, 1400),
+  ding: () => { tone(1046, 0.5, 'sine', 0.08); tone(784, 0.7, 'sine', 0.08, 0, 0.25); },
+  bell: () => { for (let i = 0; i < 10; i++) tone(1400 + (i % 2) * 120, 0.12, 'square', 0.03, 0, i * 0.11); },
+  win: () => [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) => { tone(f, 0.24, 'square', 0.04, 0, i * 0.14); tone(f / 2, 0.24, 'triangle', 0.04, 0, i * 0.14); }),
+  ohlala: () => [880, 784, 659].forEach((f, i) => tone(f, 0.18, 'triangle', 0.06, -20, i * 0.16)),
+};
+
+// ════════════════════════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════════════════════════
+const PER = 5, NQ = 15, ROMAN = ['I', 'II', 'III', 'IV'];
+const RIGHT = ['Magnifique!', 'Parfait!', 'Bravo!', 'Excellent!', 'Super!', 'Génial!', 'Formidable!', 'Très bien!'];
+const WRONG = ['Oh là là… non.', 'Zut alors!', 'Mince!', 'Non, non, non!', 'Aïe!', 'Sacrebleu!'];
+const GIVEUP = ['Bof. Take it anyway.', 'Allez, take it. Nobody saw.', 'Oh là là. Here, take it.'];
+let MODE = MODES[0];
+let mode = 'title';          // title | story | play | pause | question | note | lift | finale | win
+let game = null, cur = null;
+const P = { x: 8, y: G, z: 48, vx: 0, vy: 0, vz: 0, yaw: Math.PI / 2, pitch: 0, onGround: false };
+const keys = {};
+const touch = { on: false, jx: 0, jy: 0, jid: null, lid: null, lx: 0, ly: 0, jump: false };
+let stepT = 0, sparkT = 0, toastT = null, splashT = null, shake = 0, target = null;
+let isTouch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+function setTouch(on) { isTouch = on; document.body.classList.toggle('touch', on); }
+setTouch(isTouch);
+window.addEventListener('touchstart', () => { if (!isTouch) setTouch(true); }, { passive: true, capture: true });
+const roomAt = () => MODE.roomAt(P);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('noel3d.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('noel3d.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+let qTypes = { mc: true, typed: true };
+let helpEnabled = store.get('help', true) !== false;
+
+function loadMode(i) {
+  MODE = MODES[i];
+  MODE.build(); buildAll(); spawnNpcs(); parts.length = 0;
+  store.set('mode', i);
+}
+function newGame() {
+  $('loading').textContent = MODE.loading;
+  $('loading').classList.add('on');
+  setTimeout(() => {
+    MODE.build(); buildAll();
+    let qs = MODE.buildQs(NQ, qTypes.mc, qTypes.typed);
+    while (qs.length < NQ) qs = qs.concat(MODE.buildQs(NQ - qs.length, qTypes.mc, qTypes.typed));
+    game = { qs, results: new Array(NQ).fill(null), got: [0, 0, 0], done: [false, false, false], score: 0, visited: new Set(), t0: 0, riding: false, gateOpen: false };
+    Object.assign(P, { x: MODE.start.x, y: MODE.start.y || G, z: MODE.start.z, vx: 0, vy: 0, vz: 0, yaw: MODE.start.yaw, pitch: -0.05 });
+    parts.length = 0; spawnNpcs(); clearLabels();
+    buildHotbar(0); updateHud();
+    const S = MODE.story;
+    $('storyH').textContent = S.h; $('storyWhen').textContent = S.when; $('storyBody').innerHTML = S.body;
+    $('storyHow').innerHTML = S.how.map(x => `<li>${x}</li>`).join(''); $('beginBtn').textContent = S.btn;
+    $('loading').classList.remove('on');
+    show('sStory'); mode = 'story';
+  }, 30);
+}
+function show(id) {
+  ['sTitle', 'sStory', 'sPause', 'sQ', 'sWin'].forEach(s => $(s).classList.toggle('on', s === id));
+  const playing = !id || id === 'sQ' || id === 'sPause';
+  $('hud').classList.toggle('on', !!game && playing && mode !== 'finale');
+  $('touch').classList.toggle('on', !id && mode !== 'finale');
+}
+function enterPlay() {
+  mode = 'play'; show(null);
+  if (!isTouch && canvas.requestPointerLock && document.pointerLockElement !== canvas) {
+    try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  }
+}
+function placeName(r) { return r === 3 ? `${MODE.final.name} (${MODE.final.en})` : `${ROMAN[r]} · ${MODE.rooms[r].name} (${MODE.rooms[r].en})`; }
+function pauseGame() {
+  if (mode !== 'play') return;
+  mode = 'pause';
+  $('pauseInfo').textContent = `You are in ${placeName(roomAt())}. Found: ${game.got.reduce((a, b) => a + b, 0)} of ${NQ}. Right first time: ${game.score}.`;
+  show('sPause');
+}
+
+// ── HUD ──
+let hotbarRoom = -1;
+function buildHotbar(r) {
+  hotbarRoom = r;
+  $('hotbar').innerHTML = Array.from({ length: PER }, (_, k) => { const it = MODE.item(r, k); return `<div class="hslot" id="hs${k}" title="${esc(it[0])}"><img src="${ICONS[it[2]]}" alt=""></div>`; }).join('');
+}
+const FOUND_WORD = { louvre: 'Keys found', ecole: 'Things found', eiffel: 'Tickets found' };
+function updateHud() {
+  if (!game) return;
+  const here = roomAt();
+  if (here < 3 && hotbarRoom !== here) buildHotbar(here);
+  let name, goal, hint = '';
+  if (here === 3) { name = `${MODE.final.name} (${MODE.final.en})`; goal = MODE.final.intro; }
+  else {
+    name = `${ROMAN[here]} · ${MODE.rooms[here].name} (${MODE.rooms[here].en})`;
+    const n = game.got[here];
+    if (n < PER) { goal = `${MODE.found}: ${n} of ${PER}`; hint = 'Look for ✦ golden sparkles.'; }
+    else if (MODE.key === 'eiffel') goal = here < 2 ? 'The lift is open: step inside to go up!' : 'All done! Enjoy the view…';
+    else goal = here < 2 ? 'The door is open. Go on →' : `The door to ${MODE.final.name.toLowerCase()} is open →`;
+  }
+  if ($('roomName').textContent !== name) $('roomName').textContent = name;
+  if ($('roomGoal').textContent !== goal) $('roomGoal').textContent = goal;
+  if ($('roomHint').textContent !== hint) $('roomHint').textContent = hint;
+  $('scoreN').textContent = game.score;
+  if (here < 3) for (let k = 0; k < PER; k++) { const L = LOCKS.find(L => L.room === here && L.k === k); $('hs' + k).classList.toggle('has', !!(L && L.done)); }
+}
+function toast(html, ms) {
+  const t = $('toast'); t.innerHTML = html; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+function showSplash(n, t, l, i) {
+  $('spN').textContent = n; $('spT').textContent = t; $('spL').textContent = l; $('spI').textContent = i;
+  const s = $('splashR'); s.classList.add('show');
+  clearTimeout(splashT); splashT = setTimeout(() => s.classList.remove('show'), 4200);
+}
+function roomSplash(r) {
+  if (r === 3) return showSplash(MODE.title.toUpperCase(), MODE.final.name, MODE.final.en, MODE.final.intro);
+  const label = MODE.labels[r];
+  showSplash(label, MODE.rooms[r].name, MODE.rooms[r].en, MODE.rooms[r].intro);
+}
+
+// ════════════════════════════════════════════════════════════════
+// PLAYER
+// ════════════════════════════════════════════════════════════════
+const PR = 0.3, PH = 1.8, EYE = 1.62;
+function collides(px, py, pz) {
+  for (let y = Math.floor(py); y <= Math.floor(py + PH - 1e-4); y++)
+    for (let z = Math.floor(pz - PR); z <= Math.floor(pz + PR - 1e-4); z++)
+      for (let x = Math.floor(px - PR); x <= Math.floor(px + PR - 1e-4); x++)
+        if (BL[getB(x, y, z)].solid) return true;
+  return false;
+}
+function updatePlayer(dt) {
+  let fx = 0, fz = 0;
+  if (keys.KeyW || keys.ArrowUp) fz += 1;
+  if (keys.KeyS || keys.ArrowDown) fz -= 1;
+  if (keys.KeyD || keys.ArrowRight) fx += 1;
+  if (keys.KeyA || keys.ArrowLeft) fx -= 1;
+  if (touch.on) { fx += touch.jx; fz -= touch.jy; }
+  const len = Math.hypot(fx, fz); if (len > 1) { fx /= len; fz /= len; }
+  const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+  const run = keys.ShiftLeft || keys.ShiftRight;
+  const sp = run ? 6.4 : 4.4;
+  const tx = (sy * fz + cy * fx) * sp, tz = (-cy * fz + sy * fx) * sp;
+  const k = Math.min(1, dt * (P.onGround ? 14 : 4));
+  P.vx += (tx - P.vx) * k; P.vz += (tz - P.vz) * k;
+  const inWater = getB(Math.floor(P.x), Math.floor(P.y + 0.2), Math.floor(P.z)) === B.WATER;
+  P.vy -= (inWater ? 12 : 28) * dt;
+  if (inWater) P.vy = Math.max(P.vy, -3);
+  if ((keys.Space || touch.jump) && (P.onGround || inWater)) P.vy = inWater ? 4 : 8.6;
+
+  let hit = false;
+  let nx = P.x + P.vx * dt;
+  if (collides(nx, P.y, P.z)) { hit = true; nx = P.vx > 0 ? Math.floor(nx + PR) - PR - 0.001 : Math.floor(nx - PR) + 1 + PR + 0.001; if (collides(nx, P.y, P.z)) nx = P.x; P.vx = 0; }
+  P.x = nx;
+  let nzv = P.z + P.vz * dt;
+  if (collides(P.x, P.y, nzv)) { hit = true; nzv = P.vz > 0 ? Math.floor(nzv + PR) - PR - 0.001 : Math.floor(nzv - PR) + 1 + PR + 0.001; if (collides(P.x, P.y, nzv)) nzv = P.z; P.vz = 0; }
+  P.z = nzv;
+  const wasGround = P.onGround;
+  let ny = P.y + P.vy * dt; P.onGround = false;
+  if (collides(P.x, ny, P.z)) {
+    if (P.vy < 0) { ny = Math.floor(ny) + 1; P.onGround = true; } else ny = Math.floor(ny + PH) - PH - 0.001;
+    if (collides(P.x, ny, P.z)) ny = P.y;
+    P.vy = 0;
+  }
+  P.y = ny;
+  // Auto-jump onto one-block steps
+  if (hit && wasGround && len > 0.1) {
+    const ax = P.x + (sy * fz + cy * fx) * 0.45, az = P.z + (-cy * fz + sy * fx) * 0.45;
+    if (collides(ax, P.y + 0.1, az) && !collides(ax, P.y + 1.05, az) && !collides(P.x, P.y + 1.05, P.z)) P.vy = 8.6;
+  }
+  if (P.y < -10) Object.assign(P, { x: MODE.start.x, y: MODE.start.y || G, z: MODE.start.z, vy: 0 });
+  if (P.onGround && Math.hypot(P.vx, P.vz) > 1) { stepT -= dt * Math.hypot(P.vx, P.vz); if (stepT < 0) { stepT = 1.9; sfx.step(); } }
+}
+
+// ── Voxel raycast (Amanatides–Woo) ──
+function raycast(ox, oy, oz, dx, dy, dz, maxD) {
+  let x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
+  const sx = Math.sign(dx), sy = Math.sign(dy), sz = Math.sign(dz);
+  const tdx = dx ? Math.abs(1 / dx) : Infinity, tdy = dy ? Math.abs(1 / dy) : Infinity, tdz = dz ? Math.abs(1 / dz) : Infinity;
+  let tmx = dx ? (dx > 0 ? x + 1 - ox : ox - x) * tdx : Infinity;
+  let tmy = dy ? (dy > 0 ? y + 1 - oy : oy - y) * tdy : Infinity;
+  let tmz = dz ? (dz > 0 ? z + 1 - oz : oz - z) * tdz : Infinity;
+  let t = 0;
+  while (t <= maxD) {
+    const b = getB(x, y, z);
+    if (b && b !== B.WATER) return { x, y, z, b };
+    if (tmx < tmy && tmx < tmz) { x += sx; t = tmx; tmx += tdx; }
+    else if (tmy < tmz) { y += sy; t = tmy; tmy += tdy; }
+    else { z += sz; t = tmz; tmz += tdz; }
+  }
+  return null;
+}
+function lookDir() { const cp = Math.cos(P.pitch); return [Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp]; }
+
+// The person in front of you, if they are closer than the block you are looking at
+function npcTarget(d, blockDist) {
+  let best = null, bd = 99;
+  for (const n of npcs) {
+    if (n.hidden) continue;
+    const k = n.scale || 1, hx = n.x - P.x, hy = n.y + (n.kind === 'snail' || n.kind === 'bird' ? 0.3 : 1.1) * k - (P.y + EYE), hz = n.z - P.z, dist = Math.hypot(hx, hy, hz);
+    if (dist > 3.2 + k || dist > blockDist + 0.6) continue;
+    const dot = (hx * d[0] + hy * d[1] + hz * d[2]) / dist;
+    if (dot < Math.cos(Math.atan2(0.55 * k, dist))) continue;
+    if (dist < bd) { bd = dist; best = n; }
+  }
+  return best;
+}
+function updateTarget() {
+  const d = lookDir();
+  target = raycast(P.x, P.y + EYE, P.z, d[0], d[1], d[2], 5);
+  const td = target ? Math.hypot(target.x + .5 - P.x, target.y + .5 - P.y - EYE, target.z + .5 - P.z) : 99;
+  const tn = npcTarget(d, td);
+  let msg = '';
+  const verb = isTouch ? 'Tap USE' : 'Press E';
+  if (tn) { target = { npc: tn }; $('actionbar').textContent = `${verb} to talk to ${tn.name || 'this person'}`; return; }
+  if (target) {
+    const k = key3(target.x, target.y, target.z), L = lockMap.get(k);
+    if (L) msg = L.done ? `Empty. You have taken ${MODE.item(L.room, L.k)[0]}.` : `${verb} to open ${LOCK_NAME[BL[L.b].lock]}`;
+    else if (gateMap.has(k)) { const r = gateMap.get(k); msg = `Locked. Find all ${PER} in ${MODE.rooms[r].name} first (${game.got[r]} of ${PER}).`; }
+    else if (NOTES.has(k)) msg = `${verb} to read this`;
+  }
+  $('actionbar').textContent = msg;
+}
+function interact() {
+  if (mode !== 'play' || !target) return;
+  if (target.npc) {
+    const n = target.npc;
+    if (n.say) { n.line = (n.line + 1) % n.say.length; const [l, e] = n.say[n.line]; sfx.click(); toast(`<span class="gold">${esc(n.name ? n.name + ': ' : '')}${esc(l)}</span><br>${esc(e)}`, 3200); }
+    return;
+  }
+  const k = key3(target.x, target.y, target.z), L = lockMap.get(k);
+  if (L && !L.done) openQuestion(L);
+  else if (NOTES.has(k)) openNote(NOTES.get(k));
+  else if (gateMap.has(k)) sfx.wrong();
+}
+function openNote(N) {
+  mode = 'note';
+  if (document.pointerLockElement) document.exitPointerLock();
+  keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = false;
+  sfx.click();
+  $('qPanel').innerHTML = `<div class="q-head"><span>Something to read</span><span class="nm">${esc(N.title)}</span></div>` +
+    `<div class="q-fr">${esc(N.fr)}</div><div class="q-en">${esc(N.en)}</div><div class="note-about">${esc(N.about)}</div>` +
+    `<div class="q-done show"><button class="mc-btn big" id="noteClose">Back to the game ▶</button></div>`;
+  show('sQ'); $('sQ').scrollTop = 0;
+  setTimeout(() => { const b = $('noteClose'); if (b) b.focus({ preventScroll: true }); }, 50);
+}
+function closeNote() { sfx.click(); enterPlay(); }
+
+// ── Locks, doors, the lift and the finale ──
+const LAST_MSG = { louvre: 'All fifteen keys! The door to the pyramid is open. Escape!', ecole: 'Everything back! The door to the playground is open. Run!', eiffel: 'All fifteen tickets! Now… look at the view.' };
+function unlock(L) {
+  L.done = true;
+  sfx.unlock(); markDirty(L.x, L.y, L.z);
+  burst(L.x + .5, L.y + .5, L.z + .5, 50, [[1, .85, .25], [.5, 1, .45], [1, 1, .7]], 5, 0.1);
+  const r = L.room, it = MODE.item(r, L.k);
+  game.got[r]++;
+  updateHud();
+  if (game.got[r] < PER) { toast(`<span class="gold">+ ${esc(it[0])}</span><br>${esc(it[1])} · ${game.got[r]} of ${PER}`); return; }
+  game.done[r] = true;
+  if (r === 2) toast(`<span class="gold">${PER} / ${PER}!</span><br>${MODE.lastMsg}`, 4200);
+  else toast(`<span class="gold">${PER} / ${PER}!</span><br>${MODE.key === 'eiffel' ? 'The lift doors are open. Step inside to go up!' : `The door to ${MODE.rooms[r + 1].name} is open.`}`, 4200);
+  if (GATES[r].length) setTimeout(() => openGate(r), 700);
+  if (MODE.roomDone) MODE.roomDone(r);
+}
+function openGate(r) {
+  const rows = {};
+  GATES[r].forEach(p => { (rows[p[1]] = rows[p[1]] || []).push(p); });
+  Object.keys(rows).map(Number).sort((a, b) => a - b).forEach((y, i) => setTimeout(() => {
+    rows[y].forEach(([x, yy, z]) => { setB(x, yy, z, B.AIR); gateMap.delete(key3(x, yy, z)); burst(x + .5, yy + .5, z + .5, 10, [[.55, .36, .2], [.4, .26, .14], [.7, .6, .3]], 3, 0.12); });
+    sfx.gate(); shake = Math.max(shake, 0.1);
+  }, i * 260));
+}
+function rideLift(r) {
+  game.riding = true; mode = 'lift';
+  sfx.ding();
+  $('fade').classList.add('on');
+  setTimeout(() => {
+    const y = FLOORS[r + 1] + 1;
+    Object.assign(P, r + 1 < 2 ? { x: 48.5, y, z: 53.5, yaw: 0 } : { x: 48.5, y, z: 47.5, yaw: Math.PI }, { vx: 0, vy: 0, vz: 0, pitch: 0 });
+    $('fade').classList.remove('on');
+    sfx.ding();
+    game.riding = false; mode = 'play';
+  }, 1800);
+}
+function startFinale() {
+  if (!game || mode === 'win') return;
+  mode = 'finale'; game.finaleT = 0; game.finaleStart = performance.now();
+  setTimeout(() => { if (mode === 'finale') winGame(); }, MODE.finaleLen || 17000);
+  if (document.pointerLockElement) document.exitPointerLock();
+  show(null); $('hud').classList.remove('on');
+  sfx.win();
+  MODE.onFinale();
+}
+
+// ════════════════════════════════════════════════════════════════
+// QUESTIONS
+// ════════════════════════════════════════════════════════════════
+const ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'ù', 'ë', '’'];
+function maxAttempts(q) { return q.accept ? 3 : 2; }
+function openQuestion(L) {
+  const idx = L.room * PER + L.k, q = game.qs[idx];
+  cur = { L, idx, q, attempts: 0, answered: false, peeked: false };
+  mode = 'question';
+  if (document.pointerLockElement) document.exitPointerLock();
+  keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = false;
+  sfx.click();
+  renderQuestion();
+  show('sQ'); $('sQ').scrollTop = 0;
+  setTimeout(() => { const i = $('qInput'); if (i) i.focus({ preventScroll: true }); }, 60);
+}
+function renderQuestion() {
+  const q = cur.q, it = MODE.item(cur.L.room, cur.L.k), max = maxAttempts(q);
+  let h = `<div class="q-head"><span>${esc(MODE.rooms[cur.L.room].name)} · ${esc(LOCK_NAME[BL[cur.L.b].lock])}</span><span class="nm"><img class="q-ic" src="${ICONS[it[2]]}" alt=""> ${esc(it[0])} (${esc(it[1])})</span></div>`;
+  h += `<div class="q-task">${esc(q.prompt)}</div>${q.body}`;
+  h += `<div class="q-meta"><div class="dots">Tries: ${Array.from({ length: max }, (_, a) => `<span class="dot" id="qd${a}"></span>`).join('')}</div>${helpEnabled ? '<button class="mc-btn small" id="qHelp">📖 Help</button>' : ''}</div>`;
+  h += `<div class="gtable" id="qTable"></div>`;
+  if (q.opts) h += `<div class="choices">${q.opts.map((o, i) => `<button class="mc-btn choice" data-opt="${i}"><span class="k">${i + 1}</span><span>${esc(o.text)}</span></button>`).join('')}</div>`;
+  else h += `<div class="typed"><input id="qInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.placeholder || 'Type here…')}" aria-label="Your answer"><button class="mc-btn" id="qCheck">Check ✔</button></div>` +
+    `<div class="accents">${ACCENTS.map(a => `<button class="mc-btn small acc" data-acc="${a}">${a}</button>`).join('')}</div>`;
+  h += `<div class="feed" id="qFeed"></div><div class="q-done" id="qDoneRow"><button class="mc-btn big" id="qDone">Take ${esc(it[0])} ▶</button></div>`;
+  $('qPanel').innerHTML = h;
+}
+function showHelp() {
+  const t = $('qTable');
+  if (t.classList.contains('show')) { t.classList.remove('show'); return; }
+  if (!cur.answered) cur.peeked = true;
+  t.innerHTML = cur.q.help + (cur.answered ? '' : '<div class="note">You may look, but this one will not count as “right first time”.</div>');
+  t.classList.add('show');
+}
+function feedback(ok, html) { const b = $('qFeed'); b.className = 'feed show ' + (ok ? 'ok' : 'no'); b.innerHTML = html; }
+function markDot(a, ok) { const d = $('qd' + a); if (d) d.classList.add(ok ? 'ok' : 'no'); }
+function triesLeft() { const n = maxAttempts(cur.q) - cur.attempts; return n === 1 ? 'One more try.' : n + ' tries left.'; }
+function solvedLine(q) { return `<em>${esc(q.answer)}</em> = ${esc(q.en)}`; }
+function finishQ(ok) {
+  cur.answered = true;
+  const first = ok && cur.attempts === 1 && !cur.peeked;
+  game.results[cur.idx] = { q: cur.q, ok, first, peeked: cur.peeked };
+  if (first) game.score++;
+  if (ok) { sfx.right(); feedback(true, `<b>${pick(RIGHT)}</b> ${solvedLine(cur.q)}` + (cur.peeked && cur.attempts === 1 ? ' (with a little help)' : '')); }
+  else { sfx.ohlala(); feedback(false, `<b>${pick(GIVEUP)}</b> The answer is ${solvedLine(cur.q)}.`); }
+  document.querySelectorAll('[data-opt],[data-acc],#qCheck').forEach(b => b.disabled = true);
+  const inp = $('qInput'); if (inp) inp.disabled = true;
+  $('qDoneRow').classList.add('show');
+  setTimeout(() => { const b = $('qDone'); if (b) b.focus({ preventScroll: true }); }, 50);
+  updateHud();
+}
+function chooseOpt(i) {
+  if (cur.answered) return;
+  const o = cur.q.opts[i], btn = document.querySelector(`[data-opt="${i}"]`);
+  if (!o || !btn || btn.disabled) return;
+  cur.attempts++;
+  if (o.ok) { btn.classList.add('ok'); markDot(cur.attempts - 1, true); return finishQ(true); }
+  btn.classList.add('no'); btn.disabled = true; markDot(cur.attempts - 1, false);
+  if (cur.attempts >= maxAttempts(cur.q)) { const ri = cur.q.opts.findIndex(o => o.ok); document.querySelector(`[data-opt="${ri}"]`).classList.add('ok'); return finishQ(false); }
+  sfx.wrong(); feedback(false, `<b>${pick(WRONG)}</b> ${cur.q.why ? cur.q.why(o.text) : ''} ${triesLeft()}`);
+}
+function checkTypedAnswer() {
+  if (cur.answered) return;
+  const inp = $('qInput'), val = inp.value, r = checkTyped(cur.q, val);
+  if (r === null) { inp.focus(); return; }
+  cur.attempts++;
+  if (r === 'ok') { markDot(cur.attempts - 1, true); return finishQ(true); }
+  markDot(cur.attempts - 1, false);
+  if (cur.attempts >= maxAttempts(cur.q)) return finishQ(false);
+  sfx.wrong();
+  if (r === 'accents') feedback(false, `<b>Presque!</b> Almost! The letters are right, but an accent is missing or wrong. Use the buttons below. ${triesLeft()}`);
+  else feedback(false, `<b>${pick(WRONG)}</b> ${cur.q.why ? cur.q.why(val) : ''} ${triesLeft()}`);
+  inp.select(); inp.focus();
+}
+function insertAccent(a) {
+  const inp = $('qInput'); if (!inp || inp.disabled) return;
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+  inp.value = inp.value.slice(0, s) + a + inp.value.slice(e);
+  inp.focus(); inp.setSelectionRange(s + 1, s + 1);
+}
+function closeQuestion() {
+  if (!cur || !cur.answered) return;
+  const L = cur.L; cur = null;
+  sfx.click(); enterPlay(); unlock(L);
+}
+
+// ════════════════════════════════════════════════════════════════
+// THE END
+// ════════════════════════════════════════════════════════════════
+function winGame() {
+  if (mode === 'win') return;
+  mode = 'win'; clearLabels();
+  if (document.pointerLockElement) document.exitPointerLock();
+  sfx.win();
+  const s = game.score, V = MODE.verdict(s, NQ);
+  $('winH').textContent = V.h;
+  $('winStars').innerHTML = V.mark ? `<div class="report">Bulletin: <b>${V.mark}</b></div>` : [0, 1, 2].map(i => `<span class="star${i < V.stars ? ' on' : ''}">★</span>`).join('');
+  $('winSub').textContent = V.quote;
+  const mins = Math.max(1, Math.round((performance.now() - game.t0) / 60000));
+  $('winScore').innerHTML = `${s} / ${NQ}<small>right first time · ${mins} minute${mins === 1 ? '' : 's'}</small>`;
+  const res = game.results.filter(Boolean), miss = res.filter(r => !r.first), groups = new Map();
+  miss.forEach(r => { const k = r.q.topic; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  let h = '';
+  if (miss.length) h += `<h3>À réviser: things to practise</h3><ul>` + [...groups.entries()].sort((a, b) => b[1].length - a[1].length).map(([k, g]) =>
+    `<li><b>${esc(k)}</b>: ${[...new Set(g.map(r => r.q.revise))].map(x => `<em>${esc(x)}</em>`).join('; ')}</li>`).join('') + `</ul>`;
+  else h += `<h3>Parfait!</h3><p class="fact">Every single answer right first time. Formidable!</p>`;
+  h += `<h3 style="margin-top:18px">Toutes les réponses: all the answers</h3><table class="rev">` + game.results.map((r, i) => {
+    if (!r) return '';
+    const m = r.first ? '<td class="m ok">✔</td>' : r.ok ? '<td class="m half">½</td>' : '<td class="m no">✘</td>';
+    return `<tr><td class="n">${i + 1}</td><td><div class="q">${esc(r.q.answer)}</div><div class="a">${esc(r.q.en)}${r.peeked ? ' · used the help' : ''}</div></td>${m}</tr>`;
+  }).join('') + `</table><p class="a" style="margin-top:10px">✔ right first time · ½ right on a later try or with help · ✘ not this time</p>`;
+  $('winBody').innerHTML = h;
+  $('nextBtn').textContent = '◀ The 2D village map';
+  show('sWin'); $('sWin').scrollTop = 0;
+}
+
+// ════════════════════════════════════════════════════════════════
+// TITLE AND SETUP
+// ════════════════════════════════════════════════════════════════
+function buildModeCards() {
+  $('modeCards').innerHTML = MODES.map((m, i) => `<button class="mode-card" data-mode="${i}"><span class="mn">Mode ${m.num}</span><img src="${ICONS[m.icon]}" alt=""><span class="mt">${esc(m.title)}</span><span class="mg">${esc(m.grammar)}</span></button>`).join('');
+}
+function buildSetup() {
+  const saved = store.get(MODE.key + '.groups', null);
+  if (saved && typeof saved === 'object') MODE.setPicks(Object.assign({}, MODE.picks(), saved));
+  const st = store.get('types', null); if (st) qTypes = Object.assign(qTypes, st);
+  document.querySelectorAll('.mode-card').forEach(b => b.classList.toggle('on', +b.dataset.mode === MODES.indexOf(MODE)));
+  $('setupH').textContent = `Mode ${MODE.num} · ${MODE.title}: ${MODE.grammar}`;
+  $('ticks').innerHTML = MODE.groups.map(g => `<label class="tick"><input type="checkbox" data-grp="${g.k}"><span class="box"></span><span>${esc(g.name)}<span class="ch">${esc(g.sub)}</span></span></label>`).join('');
+  $('qtypes').innerHTML = [['mc', 'Multiple choice', 'choose the right answer'], ['typed', 'Type the answer', 'with buttons for é è à ç …']].map(([k, n, d]) =>
+    `<label class="tick"><input type="checkbox" data-qtype="${k}"><span class="box"></span><span>${n}<span class="ch">${d}</span></span></label>`).join('');
+  $('startBtn').textContent = `Start: ${MODE.title} ▶`;
+  $('logo').textContent = MODE.logo; $('splashTxt').textContent = pick(MODE.splash);
+  syncSetup();
+}
+function syncSetup() {
+  const picks = MODE.picks();
+  document.querySelectorAll('[data-grp]').forEach(i => i.checked = !!picks[i.dataset.grp]);
+  document.querySelectorAll('[data-qtype]').forEach(i => i.checked = !!qTypes[i.dataset.qtype]);
+  store.set(MODE.key + '.groups', picks); store.set('types', qTypes);
+  $('helpToggle').checked = helpEnabled; store.set('help', helpEnabled);
+  document.body.classList.toggle('assessment-mode', !helpEnabled);
+  const st = $('setupStatus'), btn = $('startBtn');
+  const warn = m => { st.textContent = m; st.className = 'status warn'; btn.disabled = true; };
+  if (!MODE.groups.some(g => picks[g.k])) return warn('Tick at least one topic.');
+  if (!qTypes.mc && !qTypes.typed) return warn('Tick at least one question type.');
+  const n = MODE.count();
+  st.textContent = `${NQ} questions: 5 in each of the three ${MODE.unit}, picked at random from ${n > 200 ? 'hundreds of' : 'about ' + n} possible questions.`;
+  st.className = 'status'; btn.disabled = false;
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.grp) { const p = Object.assign({}, MODE.picks()); p[t.dataset.grp] = t.checked; MODE.setPicks(p); syncSetup(); }
+  else if (t.dataset.qtype) { qTypes[t.dataset.qtype] = t.checked; syncSetup(); }
+  else if (t.id === 'helpToggle') { helpEnabled = t.checked; syncSetup(); }
+});
+function toTitle() {
+  mode = 'title'; game = null; cur = null; clearLabels();
+  loadMode(MODES.indexOf(MODE)); buildSetup();
+  show('sTitle');
+}
+
+// ── Labels over the landmarks in the finale ──
+let labelEls = [];
+function clearLabels() { labelEls.forEach(e => e.remove()); labelEls = []; }
+function updateLabels(mvp, list, t) {
+  if (!labelEls.length) labelEls = list.map(l => { const d = document.createElement('div'); d.className = 'lm'; d.textContent = l[3]; $('labels').appendChild(d); return d; });
+  list.forEach((l, i) => {
+    const [x, y, z] = l, m = mvp, w = m[3] * x + m[7] * y + m[11] * z + m[15], el = labelEls[i];
+    if (w < 0.2 || t < 1 + i * 0.8) { el.style.opacity = 0; return; }
+    const cx = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w, cy = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w;
+    el.style.opacity = Math.abs(cx) < 1 && Math.abs(cy) < 1 ? 1 : 0;
+    el.style.left = ((cx * 0.5 + 0.5) * innerWidth) + 'px'; el.style.top = ((0.5 - cy * 0.5) * innerHeight) + 'px';
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// INPUT
+// ════════════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (mode === 'note') { if (['Enter', 'Escape', 'KeyE', 'Space'].includes(e.code)) { e.preventDefault(); closeNote(); } return; }
+  if (mode === 'question') {
+    if (!cur) return;
+    const typing = document.activeElement && document.activeElement.id === 'qInput';
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); if (cur.answered) closeQuestion(); else if (typing) checkTypedAnswer(); return; }
+    if (!typing && /^Digit[1-4]$/.test(e.code) && !cur.answered && cur.q.opts) { chooseOpt(+e.code[5] - 1); e.preventDefault(); }
+    return;
+  }
+  if (mode === 'finale' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) { winGame(); return; }
+  if (mode !== 'play') return;
+  keys[e.code] = true;
+  if (e.code === 'KeyE' || e.code === 'KeyF') interact();
+  if (e.code === 'Escape' && !document.pointerLockElement) pauseGame();
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (mode === 'play' && !isTouch) pauseGame(); });
+
+let dragging = false, dragX = 0, dragY = 0;
+canvas.addEventListener('mousedown', e => {
+  if (mode !== 'play') return;
+  if (isTouch) setTouch(false);
+  if (document.pointerLockElement === canvas) { if (e.button === 0) interact(); return; }
+  // No pointer lock (e.g. embedded preview): drag to look, click to use
+  dragging = true; dragX = e.clientX; dragY = e.clientY;
+  try { const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {}
+});
+window.addEventListener('mouseup', e => {
+  if (dragging && mode === 'play' && !document.pointerLockElement && Math.hypot(e.clientX - dragX, e.clientY - dragY) < 4) interact();
+  dragging = false;
+});
+document.addEventListener('mousemove', e => {
+  if (mode !== 'play') return;
+  if (document.pointerLockElement === canvas) look(e.movementX, e.movementY, 0.0022);
+  else if (dragging) { look(e.clientX - dragX, e.clientY - dragY, 0.005); dragX = e.clientX; dragY = e.clientY; }
+});
+function look(dx, dy, s) { P.yaw += dx * s; P.pitch = Math.max(-1.55, Math.min(1.55, P.pitch - dy * s)); }
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement !== canvas && mode === 'play') pauseGame();
+});
+
+// Touch: joystick on the left, drag anywhere else to look
+function joyMove(t) {
+  const r = $('joy').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let dx = t.clientX - cx, dy = t.clientY - cy; const m = Math.hypot(dx, dy), max = r.width / 2 - 10;
+  if (m > max) { dx *= max / m; dy *= max / m; }
+  touch.jx = dx / max; touch.jy = dy / max;
+  $('joyKnob').style.transform = `translate(${dx}px,${dy}px)`;
+}
+$('joy').addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; touch.jid = t.identifier; touch.on = true; joyMove(t); }, { passive: false });
+canvas.addEventListener('touchstart', e => { e.preventDefault(); if (mode !== 'play') return; const t = e.changedTouches[0]; touch.lid = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; touch.on = true; }, { passive: false });
+document.addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === touch.jid) joyMove(t);
+    else if (t.identifier === touch.lid && mode === 'play') { look(t.clientX - touch.lx, t.clientY - touch.ly, 0.006); touch.lx = t.clientX; touch.ly = t.clientY; }
+  }
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === touch.jid) { touch.jid = null; touch.jx = touch.jy = 0; $('joyKnob').style.transform = ''; }
+    if (t.identifier === touch.lid) touch.lid = null;
+  }
+});
+$('tUse').addEventListener('touchstart', e => { e.preventDefault(); interact(); }, { passive: false });
+$('tJump').addEventListener('touchstart', e => { e.preventDefault(); touch.jump = true; }, { passive: false });
+$('tJump').addEventListener('touchend', () => { touch.jump = false; });
+$('tPause').addEventListener('click', () => pauseGame());
+document.addEventListener('click', e => {
+  const t = e.target;
+  const mc = t.closest('[data-mode]');
+  if (mc && mode === 'title') { initAudio(); sfx.click(); loadMode(+mc.dataset.mode); buildSetup(); return; }
+  if (t.closest('#startBtn') && mode === 'title') { initAudio(); sfx.click(); newGame(); return; }
+  if (t.closest('#beginBtn')) {
+    initAudio(); sfx.click(); game.t0 = performance.now(); enterPlay();
+    setTimeout(() => { roomSplash(0); game.visited.add(0); }, 300);
+    setTimeout(() => toast('Look for <span class="gold">golden sparkles</span>. Each one hides something.', 4200), 4700);
+    return;
+  }
+  if (t.closest('#resumeBtn')) { sfx.click(); enterPlay(); return; }
+  if (t.closest('#quitBtn') || t.closest('#changeBtn')) { sfx.click(); toTitle(); return; }
+  if (t.closest('#againBtn')) { sfx.click(); newGame(); return; }
+  if (t.closest('#nextBtn')) { location.href = 'index.html'; return; }
+  if (t.closest('#skipBtn') && mode === 'finale') { winGame(); return; }
+  if (mode === 'note' && t.closest('#noteClose')) { closeNote(); return; }
+  if (mode !== 'question' || !cur) return;
+  if (t.closest('#qHelp') && helpEnabled) { showHelp(); sfx.click(); return; }
+  if (t.closest('#qDone')) { closeQuestion(); return; }
+  const acc = t.closest('[data-acc]'); if (acc) { insertAccent(acc.dataset.acc); return; }
+  if (t.closest('#qCheck')) { checkTypedAnswer(); return; }
+  const opt = t.closest('[data-opt]'); if (opt) { chooseOpt(+opt.dataset.opt); return; }
+});
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-acc]')) e.preventDefault(); });
+
+// ════════════════════════════════════════════════════════════════
+// MAIN LOOP
+// ════════════════════════════════════════════════════════════════
+let last = performance.now(), titleT = 0, dpr = 1;
+function resize() { dpr = Math.min(window.devicePixelRatio || 1, 1.25); canvas.width = Math.floor(innerWidth * dpr); canvas.height = Math.floor(innerHeight * dpr); }
+window.addEventListener('resize', resize);
+function updateWorldFx(dt, room) {
+  if (mode === 'title' || !game) return;
+  sparkT -= dt;
+  if (sparkT > 0) return;
+  sparkT = 0.12;
+  const gold = () => [1, 0.85 + Math.random() * 0.15, 0.3, 1];
+  LOCKS.forEach(L => {
+    if (L.done || L.room !== room || Math.random() < 0.5) return;
+    const s = Math.floor(Math.random() * 3), o = [Math.random(), Math.random(), Math.random()]; o[s] = Math.random() < 0.5 ? -0.05 : 1.05;
+    spawn(L.x + o[0], L.y + o[1], L.z + o[2], 0, 0.5, 0, 0.9, gold(), 0.07, 0);
+  });
+  if (MODE.key === 'eiffel' && room < 2 && game.done[room]) for (let i = 0; i < 3; i++) spawn(47 + Math.random() * 3, FLOORS[room] + 1 + Math.random() * 2, 47 + Math.random() * 3, 0, 0.5, 0, 0.9, gold(), 0.08, 0);
+  if (MODE.key === 'louvre' && game.done[2]) for (let i = 0; i < 3; i++) spawn(100 + Math.random() * 4, G + 0.2 + Math.random() * 2, 46 + Math.random() * 4, 0, 0.6, 0, 1, gold(), 0.08, 0);
+  if (MODE.key === 'ecole' && game.done[2]) for (let i = 0; i < 3; i++) spawn(109.5 + Math.random(), G + Math.random() * 3, 47 + Math.random() * 3, 0, 0.5, 0, 1, gold(), 0.08, 0);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!gl) return;
+  if (canvas.width !== Math.floor(innerWidth * dpr)) resize();
+  let room = game ? roomAt() : 0;
+  if (mode === 'play') {
+    updatePlayer(dt);
+    room = roomAt();
+    if (!game.visited.has(room)) { game.visited.add(room); roomSplash(room); }
+    updateTarget(); updateHud();
+    if (MODE.checks) MODE.checks(dt);
+  }
+  if (mode !== 'pause' && mode !== 'win') for (const n of npcs) npcStep(n, dt);
+  updateWorldFx(dt, room);
+  if (MODE.fx) MODE.fx(dt, room);
+  let nb = 0; for (const ci of dirty) { dirty.delete(ci); buildChunk(ci); if (++nb >= 6) break; }
+
+  let eye, ctr;
+  if (mode === 'title' || !game) { titleT += dt * 0.08; [eye, ctr] = MODE.titleCam(titleT); }
+  else if (mode === 'finale') {
+    game.finaleT = (performance.now() - game.finaleStart) / 1000;
+    [eye, ctr] = MODE.finaleCam(game.finaleT);
+  } else {
+    shake = Math.max(0, shake - dt * 0.2);
+    const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake, d = lookDir();
+    eye = [P.x + sx, P.y + EYE + sy, P.z]; ctr = [eye[0] + d[0], eye[1] + d[1], eye[2] + d[2]];
+  }
+  const sky = MODE.sky(mode === 'title' ? 0 : room), fog = MODE.fog(mode === 'title' ? 0 : room);
+  const fov = 1.25, aspect = canvas.width / canvas.height;
+  const mvp = mmul(persp(fov, aspect, 0.05, 260), lookAt(eye, ctr));
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(sky[0], sky[1], sky[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  const bp = blockProg;
+  gl.useProgram(bp.p);
+  gl.uniformMatrix4fv(bp.u.uMVP, false, mvp);
+  gl.uniform3fv(bp.u.uEye, eye); gl.uniform2fv(bp.u.uFog, fog); gl.uniform3fv(bp.u.uFogCol, sky);
+  gl.uniform1f(bp.u.uLight, 1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.uniform1i(bp.u.uTex, 0);
+  gl.enableVertexAttribArray(bp.a.aPos); gl.enableVertexAttribArray(bp.a.aUV); gl.enableVertexAttribArray(bp.a.aCol);
+  const bindBlock = buf => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.vertexAttribPointer(bp.a.aPos, 3, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribPointer(bp.a.aUV, 2, gl.FLOAT, false, 32, 12);
+    gl.vertexAttribPointer(bp.a.aCol, 3, gl.FLOAT, false, 32, 20);
+  };
+  gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(bp.u.uAlpha, 1);
+  for (const c of chunks) if (c && c.n) { bindBlock(c.vbo); gl.drawArrays(gl.TRIANGLES, 0, c.n); }
+  const nn = drawNpcs(eye);
+  if (nn) { gl.bindBuffer(gl.ARRAY_BUFFER, npcBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nv), gl.DYNAMIC_DRAW); bindBlock(npcBuf); gl.drawArrays(gl.TRIANGLES, 0, nn); }
+  gl.disableVertexAttribArray(bp.a.aUV); gl.disableVertexAttribArray(bp.a.aCol);
+
+  let np = 0;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life -= dt; p.vy -= p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.life <= 0) parts.splice(i, 1);
+  }
+  for (const p of parts) {
+    const o = np * 8, fade = Math.min(1, p.life / (p.max * 0.3));
+    pData[o] = p.x; pData[o + 1] = p.y; pData[o + 2] = p.z; pData[o + 3] = p.r; pData[o + 4] = p.g; pData[o + 5] = p.b; pData[o + 6] = p.a * fade; pData[o + 7] = p.size; np++;
+  }
+  const pp = pointProg;
+  gl.useProgram(pp.p);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(pp.u.uMVP, false, mvp);
+  gl.uniform1f(pp.u.uScale, canvas.height / (2 * Math.tan(fov / 2)));
+  gl.uniform3fv(pp.u.uEye, eye); gl.uniform2fv(pp.u.uFog, fog); gl.uniform3fv(pp.u.uFogCol, sky);
+  gl.enableVertexAttribArray(pp.a.aPos); gl.enableVertexAttribArray(pp.a.aCol); gl.enableVertexAttribArray(pp.a.aSize);
+  const ptr = () => { gl.vertexAttribPointer(pp.a.aPos, 3, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(pp.a.aCol, 4, gl.FLOAT, false, 32, 12); gl.vertexAttribPointer(pp.a.aSize, 1, gl.FLOAT, false, 32, 28); };
+  if (np) { gl.bindBuffer(gl.ARRAY_BUFFER, pBuf); gl.bufferData(gl.ARRAY_BUFFER, pData.subarray(0, np * 8), gl.DYNAMIC_DRAW); ptr(); gl.drawArrays(gl.POINTS, 0, np); }
+  if (mode === 'play' && target && !target.npc) {
+    const { x, y, z } = target, a = -0.002, b = 1.002, L = [];
+    const c = [[a, a, a], [b, a, a], [b, a, b], [a, a, b], [a, b, a], [b, b, a], [b, b, b], [a, b, b]];
+    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([i, j]) => L.push(x + c[i][0], y + c[i][1], z + c[i][2], 0, 0, 0, 0.7, 1, x + c[j][0], y + c[j][1], z + c[j][2], 0, 0, 0, 0.7, 1));
+    gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.DYNAMIC_DRAW); ptr(); gl.drawArrays(gl.LINES, 0, 24);
+  }
+  gl.disableVertexAttribArray(pp.a.aCol); gl.disableVertexAttribArray(pp.a.aSize);
+  gl.disable(gl.BLEND);
+  updateSay(mvp, eye, dt);
+  if (mode === 'finale' && MODE.landmarks) updateLabels(mvp, MODE.landmarks, game.finaleT);
+}
+
+// ── Boot ──
+buildModeCards();
+if (gl) {
+  resize();
+  loadMode(0);
+  requestAnimationFrame(frame);
+}
+buildSetup();
+
+</script>
+
+
+
+<!-- WORD BLASTER -->
+<script>
+// ════════════════════════════════════════════════════════════════
+// WORD BLASTER — quick typing practice
+// Creatures float down carrying a sign. Type the answer on the sign
+// and press Enter to zap them before they reach the wall.
+// WordBlaster.open(cfg) — cfg is set by each game (see the bottom of the page).
+// ════════════════════════════════════════════════════════════════
+const WordBlaster = (() => {
+  const CSS = `
+#wb{position:fixed;inset:0;z-index:60;display:none;background:#000;font-family:inherit;color:#fff;user-select:none;-webkit-user-select:none}
+#wb.on{display:block}
+#wbCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#wbTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none}
+#wbTop .box{background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.25);padding:6px 12px;font-size:1.05rem;line-height:1.35}
+#wbTop b{color:#ffd84a}
+#wbHearts{font-size:1.4rem;letter-spacing:2px;color:#ff5a5a;text-shadow:2px 2px 0 #000}
+#wbPauseBtn{pointer-events:auto}
+#wbBar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,94vw);display:flex;flex-direction:column;gap:6px}
+#wbRow{display:flex;gap:8px}
+#wbIn{flex:1;min-width:0;font-family:inherit;font-size:1.35rem;padding:9px 12px;background:#fff;color:#111;border:3px solid #000;box-shadow:inset 0 0 0 2px #8b8b8b;outline:none;-webkit-user-select:text;user-select:text}
+#wbIn.bad{animation:wbShake .3s;background:#ffd6d6}
+#wbIn.good{background:#d8ffd0}
+@keyframes wbShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#wbAcc{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#wbAcc button{min-width:38px;padding:4px 8px;font-size:1.05rem}
+#wbMsg{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);max-width:min(620px,92vw);text-align:center;background:rgba(0,0,0,.72);border:2px solid #ffd84a;padding:7px 14px;font-size:1.1rem;opacity:0;transition:opacity .3s;pointer-events:none}
+#wbMsg.show{opacity:1}
+#wbMsg .a{color:#9dff8a;font-weight:700}
+#wbWave{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:clamp(2rem,7vw,3.6rem);font-weight:700;color:#ffd84a;text-shadow:4px 4px 0 #000;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#wbWave.show{opacity:1}
+.wbScreen{position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center;overflow:auto;background:rgba(0,0,0,.62);padding:24px 14px}
+.wbScreen.on{display:flex}
+.wbCard{width:min(680px,100%);background:rgba(20,20,20,.92);border:3px solid #000;box-shadow:inset 0 0 0 2px #555;padding:18px 20px;margin:auto 0}
+.wbCard h2{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.4rem);color:#ffd84a;text-shadow:3px 3px 0 #000;text-align:center}
+.wbCard .sub{text-align:center;color:#ddd;margin-bottom:12px}
+.wbCard p,.wbCard li{line-height:1.5}
+.wbCard ol{padding-left:22px;margin:8px 0}
+.wbCard .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.wbCard .big{font-size:clamp(2rem,6vw,3rem);text-align:center;color:#9dff8a;text-shadow:3px 3px 0 #000;margin:4px 0}
+.wbCard .stats{text-align:center;color:#ddd}
+.wbCard .rev{margin-top:12px;max-height:40vh;overflow:auto;background:rgba(0,0,0,.35);padding:8px 12px}
+.wbCard .rev h4{margin:4px 0;color:#ffd84a}
+.wbCard .rev li{margin:3px 0}
+.wbCard .rev .p{color:#ddd}.wbCard .rev .a{color:#9dff8a;font-weight:700}
+.wbCard .speed{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.wbCard .speed button.sel{outline:3px solid #ffd84a}
+`;
+  // While the blaster is open, hold back the 3D game's frames so the computer only draws one thing.
+  const RAF = window.requestAnimationFrame.bind(window); let held = [], isOpen = false;
+  window.requestAnimationFrame = cb => { if (isOpen && cb !== loop) { held.push(cb); return 0; } return RAF(cb); };
+  let fps = 60, cfg = null, root, cv, cx, W = 0, H = 0, S = 4, raf = 0, last = 0, run = null, ac = null, msgT = 0, waveT = 0, fontFam = 'Lexend, Arial, sans-serif';
+  const $w = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  // ── Checking answers ──
+  const marks = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+  function norm(s) {
+    s = String(s).normalize('NFC').toLowerCase().replace(/[’‘`´ʼ]/g, "'").replace(/[«»“”"]/g, '')
+      .replace(/[.,!?;:…]+/g, ' ').replace(/\s*'\s*/g, "'").replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim();
+    if (cfg && cfg.stripMarks) s = marks(s);
+    return s;
+  }
+  const sortTok = s => s.split(' ').sort().join(' ');
+  // 'ok' | 'near' (only accents wrong) | null
+  function judge(item, typed) {
+    const t = norm(typed); if (!t) return null;
+    for (const a of item.answers) {
+      const n = norm(a);
+      if (t === n || (item.anyOrder && sortTok(t) === sortTok(n))) return 'ok';
+    }
+    for (const a of item.answers) {
+      const n = marks(norm(a)), m = marks(t);
+      if (m === n || (item.anyOrder && sortTok(m) === sortTok(n))) return 'near';
+    }
+    return null;
+  }
+
+  // ── Pixel sprites ──
+  const SPR = {
+    ghost: ['....XXXX....', '..XXXXXXXX..', '.XXXXXXXXXX.', '.XXeeXXeeXX.', 'XXXeeXXeeXXX', 'XXXXXXXXXXXX', 'XXXXXmmXXXXX', 'XXXXXmmXXXXX', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XX.XXX.XXX.X', 'X...X...X...'],
+    snail: ['............', '......SSSS..', '....SSssSSS.', '...SSsSSsSS.', '.e.SsSssSsS.', '.B.SsSSSSsS.', '.BeSSsssSS..', '.BBBSSSSS...', 'BBBBBBBBBBBB', 'BBBBBBBBBBB.', '.BBBBBBBBB..'],
+    elf: ['.....R....', '....GG....', '...GGGG...', '..GGGGGG..', '.WWWWWWWW.', 'SSSSSSSSSS', '.SkSSSSkS.', '.SSSRRSSS.', '..GGGGGG..', '.GGGGGGGG.', '.GGYYYYGG.', '..GG..GG..', '..RR..RR..'],
+    pigeon: ['....GGG.....', '...GGkGG....', '...GGGGGo...', '...GGGG.....', '..GPPPGGG...', '.GGPPPPGGG..', 'GGGGGGGGGGG.', '.GGGGGGGGGGG', '...GGGGGG...', '....o..o....', '...oo.oo....'],
+    hero: ['...HHHH...', '..HHHHHH..', '..FFFFFF..', '..FeFFeF..', '..FFFFFF..', '...FFFF...', '.TTTTTTTT.', 'TTTTTTTTTT', 'FTTTTTTTTF', 'FTTTTTTTTF', '..TTTTTT..', '..LL..LL..', '..LL..LL..', '..BB..BB..'],
+    chef: ['..HHHHHH..', '..HHHHHH..', '..HHHHHH..', '..FFFFFF..', '..FeFFeF..', '..FFFFFF..', '...FFFF...', '.TTTTTTTT.', 'TTTTTTTTTT', 'FTTTTTTTTF', 'FTTTTTTTTF', '..TTTTTT..', '..LL..LL..', '..BB..BB..'],
+  };
+  function sprite(name, x, y, pal, s, flip) {
+    const rows = SPR[name], w = rows[0].length;
+    for (let r = 0; r < rows.length; r++) for (let c = 0; c < w; c++) {
+      const ch = rows[r][flip ? w - 1 - c : c], col = pal[ch]; if (!col || ch === '.') continue;
+      cx.fillStyle = col; cx.fillRect(Math.round(x + c * s), Math.round(y + r * s), Math.ceil(s), Math.ceil(s));
+    }
+  }
+
+  // ── Backgrounds ──
+  function drawBg(t) {
+    const th = cfg.theme, g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    const b = S * 2, groundY = H - wallH();
+    if (th.bg === 'vesuvius') {
+      // a blocky volcano with smoke
+      cx.fillStyle = '#4a3a3a';
+      const mx = W * 0.72, base = groundY;
+      for (let i = 0; i < 20; i++) { const hw = (20 - i) * b * 2.2, yy = base - i * b * 1.6; cx.fillRect(mx - hw, yy - b * 1.6, hw * 2, b * 1.6 + 1); }
+      cx.fillStyle = '#c8461e'; cx.fillRect(mx - b * 4, base - 20 * b * 1.6, b * 8, b * 1.2);
+      for (let i = 0; i < 9; i++) { const k = (t * 0.05 + i / 9) % 1; cx.fillStyle = `rgba(70,64,64,${0.55 * (1 - k)})`; const sz = b * (3 + k * 7); cx.fillRect(mx - sz / 2 + Math.sin(i * 2 + t * .4) * b * 3 + k * b * 14, base - 20 * b * 1.6 - k * H * 0.45 - sz, sz, sz); }
+      cx.fillStyle = '#2d4a2a'; for (let x = 0; x < W; x += b * 3) { const h = (Math.sin(x * 0.013) * 0.5 + 0.5) * b * 6 + b * 3; cx.fillRect(x, groundY - h, b * 3 + 1, h); }
+    } else if (th.bg === 'kitchen') {
+      const ts = S * 12;
+      for (let y = 0; y < groundY; y += ts) for (let x = 0; x < W; x += ts) { cx.fillStyle = ((x / ts + y / ts) % 2) ? '#e8e2d4' : '#d6cdb9'; cx.fillRect(x, y, ts, ts); }
+      cx.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 0; y < groundY; y += ts) cx.fillRect(0, y, W, 2);
+      // shelves with pans and jars
+      for (const sy of [0.22, 0.48]) {
+        const y = H * sy; cx.fillStyle = '#7a5332'; cx.fillRect(0, y, W, S * 3); cx.fillStyle = '#5a3a22'; cx.fillRect(0, y + S * 3, W, S);
+        for (let x = S * 10; x < W; x += S * 34) { cx.fillStyle = ['#b03a2e', '#e0b03a', '#3a7ab0', '#6aa84f'][Math.floor(x / 34) % 4]; cx.fillRect(x, y - S * 9, S * 8, S * 9); cx.fillStyle = '#ddd'; cx.fillRect(x, y - S * 10, S * 8, S * 2); }
+      }
+    } else if (th.bg === 'noel') {
+      cx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 40; i++) cx.fillRect((i * 97.3) % W, (i * 53.7) % (H * 0.45), S * .8, S * .8);
+      for (let x = 0; x < W; x += b * 15) {
+        cx.fillStyle = '#1f4a32'; for (let k = 0; k < 5; k++) { const w = (5 - k) * b * 1.4; cx.fillRect(x + b * 3 - w / 2, groundY - b * 2 - (k + 1) * b * 2, w, b * 2); }
+        cx.fillStyle = '#5b3a1a'; cx.fillRect(x + b * 2.5, groundY - b * 2, b, b * 2);
+        const cxx = x + b * 6; cx.fillStyle = '#7a4a26'; cx.fillRect(cxx, groundY - b * 6, b * 7, b * 6);
+        cx.fillStyle = '#f4f7fb'; cx.fillRect(cxx - b, groundY - b * 8, b * 9, b * 2);
+        cx.fillStyle = '#ffd98a'; cx.fillRect(cxx + b * 2, groundY - b * 4, b * 2, b * 2);
+      }
+      cx.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 70; i++) cx.fillRect((i * 61.7 + t * 12 * (1 + i % 3)) % W, (i * 37.3 + t * 30 * (1 + i % 3)) % groundY, S * .7, S * .7);
+    } else if (th.bg === 'paris') {
+      cx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % W, y = (i * 53.7) % (H * 0.5); cx.fillRect(x, y, S * .8, S * .8); }
+      // a blocky Eiffel Tower
+      const ex = W * 0.78, base = groundY; cx.fillStyle = '#5b4632';
+      const lv = [[16, 0], [12, 8], [8, 16], [5, 26], [3, 38], [2, 50], [1, 60]];
+      for (let i = 0; i < lv.length - 1; i++) { const [w0, h0] = lv[i], [, h1] = lv[i + 1]; cx.fillRect(ex - w0 * b / 2, base - h1 * b, b * 1.4, (h1 - h0) * b); cx.fillRect(ex + w0 * b / 2 - b * 1.4, base - h1 * b, b * 1.4, (h1 - h0) * b); cx.fillRect(ex - w0 * b / 2, base - h1 * b, w0 * b, b); }
+      cx.fillRect(ex - b / 2, base - 66 * b, b, b * 7);
+      cx.fillStyle = '#ffd84a'; if (Math.floor(t * 2) % 2) cx.fillRect(ex - b / 2, base - 67 * b, b, b);
+      cx.fillStyle = '#2b3550'; for (let x = 0; x < W; x += b * 7) { const h = b * (6 + (x * 7) % 9); cx.fillRect(x, groundY - h, b * 7 + 1, h); cx.fillStyle = '#ffd98a'; if ((x / b) % 3 < 1.5) cx.fillRect(x + b * 2, groundY - h + b * 2, b, b * 1.4); cx.fillStyle = '#2b3550'; }
+    }
+    // the wall the player defends
+    const wy = groundY;
+    for (let y = wy; y < H; y += S * 6) for (let x = ((y - wy) / (S * 6)) % 2 ? -S * 6 : 0; x < W; x += S * 12) {
+      cx.fillStyle = th.wall[0]; cx.fillRect(x, y, S * 12, S * 6); cx.fillStyle = th.wall[1]; cx.fillRect(x, y, S * 12, S); cx.fillRect(x, y, S, S * 6);
+    }
+    if (run && run.hurt > 0) { cx.fillStyle = `rgba(255,40,40,${run.hurt * 0.5})`; cx.fillRect(0, wy, W, H - wy); }
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, wy - S, W, S);
+  }
+  const wallH = () => Math.max(150, H * 0.22);
+
+  // ── Signs ──
+  function wrap(text, maxW, font) {
+    cx.font = font; const words = String(text).split(' '), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines;
+  }
+  function layoutMob(m) {
+    const big = Math.max(15, Math.min(21, W / 44)), small = Math.round(big * 0.78);
+    m.f1 = `600 ${big}px ${fontFam}`; m.f2 = `${small}px ${fontFam}`;
+    const maxW = Math.min(330, W * 0.42);
+    m.l1 = wrap(m.item.prompt, maxW, m.f1); m.l2 = m.item.sub ? wrap(m.item.sub, maxW, m.f2) : [];
+    cx.font = m.f1; let w = 0; m.l1.forEach(l => w = Math.max(w, cx.measureText(l).width)); cx.font = m.f2; m.l2.forEach(l => w = Math.max(w, cx.measureText(l).width));
+    m.sw = w + 24; m.sh = m.l1.length * big * 1.25 + m.l2.length * small * 1.25 + 16; m.big = big; m.small = small;
+  }
+  function drawSign(m, x, y, answer) {
+    const th = cfg.theme;
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x - m.sw / 2 + 4, y + 4, m.sw, m.sh);
+    cx.fillStyle = answer ? '#2f6b2a' : th.sign[0]; cx.fillRect(x - m.sw / 2, y, m.sw, m.sh);
+    cx.fillStyle = answer ? '#1d4a1a' : th.sign[1]; cx.fillRect(x - m.sw / 2, y + m.sh - 4, m.sw, 4); cx.fillRect(x - m.sw / 2, y, 4, m.sh);
+    if (m === run.focus && !answer) { cx.strokeStyle = '#ffd84a'; cx.lineWidth = 3; cx.strokeRect(x - m.sw / 2 - 2, y - 2, m.sw + 4, m.sh + 4); }
+    cx.textAlign = 'center'; cx.textBaseline = 'top';
+    let yy = y + 8;
+    if (answer) { cx.font = m.f1; cx.fillStyle = '#fff'; wrap(answer, m.sw - 16, m.f1).slice(0, 3).forEach(l => { cx.fillText(l, x, yy); yy += m.big * 1.25; }); return; }
+    cx.font = m.f1; cx.fillStyle = th.ink; m.l1.forEach(l => { cx.fillText(l, x, yy); yy += m.big * 1.25; });
+    cx.font = m.f2; cx.fillStyle = th.ink2; m.l2.forEach(l => { cx.fillText(l, x, yy); yy += m.small * 1.25; });
+  }
+
+  // ── Sound ──
+  function tone(f, d, type, v, slide) {
+    if (!ac) return; try {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+      g.gain.setValueAtTime(v || 0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const sfx = { shoot: () => tone(900, 0.12, 'square', 0.04, 300), zap: () => { tone(520, 0.08); setTimeout(() => tone(780, 0.12), 70); }, near: () => tone(440, 0.18, 'triangle', 0.08), miss: () => tone(150, 0.2, 'sawtooth', 0.05), hurt: () => tone(110, 0.4, 'sawtooth', 0.08, 50), wave: () => [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.15, 'triangle', 0.08), i * 110)) };
+
+  // ── Game ──
+  const SPEEDS = { gentle: 0.7, normal: 1, fast: 1.35 };
+  function newRun() {
+    const pool = cfg.items();
+    run = { pool, queue: shuf(pool), back: [], mobs: [], parts: [], shots: [], pops: [], hearts: 3, score: 0, combo: 0, zapped: 0, shotsN: 0, wrongN: 0, wave: 1, kills: 0, spawnT: 1.2, t: 0, hurt: 0, focus: null,
+      missed: new Map(), nearly: new Map(), over: false, paused: false, speed: SPEEDS[store.get(cfg.storeKey + '.speed', 'normal')] || 1 };
+  }
+  function nextItem() {
+    if (run.back.length && run.back[0].due <= run.zapped + run.mobs.length) return run.back.shift().item;
+    if (!run.queue.length) run.queue = shuf(run.pool);
+    // avoid two of the same on screen
+    for (let i = 0; i < run.queue.length; i++) if (!run.mobs.some(m => m.item === run.queue[i])) return run.queue.splice(i, 1)[0];
+    return run.queue.shift();
+  }
+  function spawn() {
+    const item = nextItem(), m = { item, y: 0, born: run.t, bob: Math.random() * 6 };
+    layoutMob(m);
+    const len = Math.max(...item.answers.map(a => a.length)) || 6;
+    m.dur = (9 + Math.min(len, 40) * 0.42) / (run.speed * (1 + (run.wave - 1) * 0.1));
+    // choose an x that does not overlap a sign still near the top
+    const half = m.sw / 2 + 8, lo = half, hi = Math.max(lo + 1, W - half);
+    let best = (lo + hi) / 2, bestD = -1;
+    for (let k = 0; k < 14; k++) {
+      const x = lo + Math.random() * (hi - lo);
+      let d = 1e9; run.mobs.forEach(o => { if (o.y < H * 0.45) d = Math.min(d, Math.abs(o.x - x) - (o.sw / 2 + m.sw / 2)); });
+      if (d > bestD) { bestD = d; best = x; }
+    }
+    m.x = best; m.y0 = -m.sh - 20; m.y = m.y0;
+    run.mobs.push(m);
+  }
+  function maxAlive() { return Math.min(1 + Math.floor(run.wave / 2), W < 620 ? 2 : 3); }
+  function burst(x, y, cols, n) { for (let i = 0; i < n; i++) run.parts.push({ x, y, vx: (Math.random() - .5) * 420, vy: -Math.random() * 380 - 60, life: 0.7 + Math.random() * 0.5, c: cols[i % cols.length], s: S * (1 + Math.random() * 1.5) }); }
+  function heroPos() { return [W / 2, H - wallH() - SPR.hero.length * S * 1.4 + S * 4]; }
+  function fire() {
+    const inp = $w('wbIn'), val = inp.value; if (!val.trim() || run.over || run.paused) return;
+    run.shotsN++;
+    let hit = null, how = null;
+    const order = run.mobs.filter(m => !m.dead).sort((a, b) => b.y - a.y);
+    for (const m of order) { const j = judge(m.item, val); if (j === 'ok') { hit = m; how = 'ok'; break; } }
+    if (!hit) for (const m of order) { const j = judge(m.item, val); if (j === 'near') { hit = m; how = 'near'; break; } }
+    if (!hit) {
+      run.wrongN++; run.combo = 0; sfx.miss();
+      inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad');
+      return;
+    }
+    sfx.shoot();
+    const [hx, hy] = heroPos();
+    run.shots.push({ x0: hx, y0: hy, m: hit, t: 0, how });
+    hit.dead = true; hit.how = how;
+    inp.value = ''; inp.classList.remove('bad'); inp.classList.add('good'); setTimeout(() => inp.classList.remove('good'), 200);
+  }
+  function landShot(sh) {
+    const m = sh.m, mid = m.y + m.sh + S * 6;
+    burst(m.x, mid, cfg.theme.burst, 26);
+    run.mobs = run.mobs.filter(o => o !== m);
+    run.zapped++; run.kills++;
+    if (sh.how === 'ok') {
+      run.combo++; const pts = 10 + Math.min(run.combo - 1, 10) * 2; run.score += pts;
+      run.pops.push({ x: m.x, y: mid, t: 0, txt: '+' + pts + (run.combo > 2 ? ` ×${run.combo}` : ''), c: '#ffd84a' });
+      sfx.zap();
+    } else {
+      run.score += 5; run.combo = 0; run.nearly.set(m.item, (run.nearly.get(m.item) || 0) + 1);
+      run.pops.push({ x: m.x, y: mid, t: 0, txt: '+5', c: '#9dd8ff' });
+      say(`Zapped! Watch the accents: <span class="a">${esc(m.item.answers[0])}</span>`, 2600); sfx.near();
+    }
+    if (run.kills >= 6 + run.wave) { run.kills = 0; run.wave++; showWave(); }
+    updateTop();
+  }
+  function reachWall(m) {
+    m.dead = true; m.landed = run.t;
+    run.hearts--; run.combo = 0; run.hurt = 1;
+    run.missed.set(m.item, (run.missed.get(m.item) || 0) + 1);
+    run.back.push({ item: m.item, due: run.zapped + 3 });
+    say(`<b>${esc(m.item.prompt)}</b> → <span class="a">${esc(m.item.answers[0])}</span>`, 3200);
+    sfx.hurt(); updateTop();
+    if (run.hearts <= 0) setTimeout(gameOver, 900);
+  }
+  function say(html, ms) { const e = $w('wbMsg'); e.innerHTML = html; e.classList.add('show'); clearTimeout(msgT); msgT = setTimeout(() => e.classList.remove('show'), ms || 2500); }
+  function showWave() { const e = $w('wbWave'); e.textContent = (cfg.waveWord || 'Wave') + ' ' + run.wave; e.classList.add('show'); clearTimeout(waveT); waveT = setTimeout(() => e.classList.remove('show'), 1500); sfx.wave(); }
+  function updateTop() {
+    $w('wbScore').innerHTML = `Score <b>${run.score}</b> · ${esc(cfg.waveWord || 'Wave')} <b>${run.wave}</b>${run.combo > 1 ? ` · Combo <b>×${run.combo}</b>` : ''}`;
+    $w('wbHearts').textContent = '♥'.repeat(Math.max(0, run.hearts)) + '♡'.repeat(Math.max(0, 3 - run.hearts));
+  }
+
+  function step(dt) {
+    run.t += dt; run.hurt = Math.max(0, run.hurt - dt * 1.6);
+    const wallY = H - wallH();
+    // spawning
+    run.spawnT -= dt;
+    const alive = run.mobs.filter(m => !m.dead).length;
+    if (!run.over && run.hearts > 0 && alive < maxAlive() && run.spawnT <= 0) { spawn(); run.spawnT = Math.max(1.2, 3.2 - run.wave * 0.25) / run.speed; }
+    if (alive === 0 && run.spawnT > 0.6) run.spawnT = 0.6;
+    for (const m of run.mobs) {
+      if (m.landed) continue;
+      if (m.dead) continue;
+      const k = Math.min(1, (run.t - m.born) / m.dur);
+      m.y = m.y0 + (wallY - m.sh - S * 13 - m.y0) * k;
+      if (k >= 1) reachWall(m);
+    }
+    // landed mobs show the answer, then vanish
+    run.mobs = run.mobs.filter(m => { if (m.landed && run.t - m.landed > 2.2) { burst(m.x, m.y + m.sh, ['#888', '#bbb'], 14); return false; } return true; });
+    // focus = lowest live mob
+    run.focus = run.mobs.filter(m => !m.dead).sort((a, b) => b.y - a.y)[0] || null;
+    for (const sh of run.shots) { sh.t += dt / 0.16; if (sh.t >= 1 && !sh.done) { sh.done = true; landShot(sh); } }
+    run.shots = run.shots.filter(s => !s.done);
+    for (const p of run.parts) { p.life -= dt; p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    run.parts = run.parts.filter(p => p.life > 0);
+    for (const p of run.pops) p.t += dt; run.pops = run.pops.filter(p => p.t < 1);
+  }
+  function draw() {
+    cx.imageSmoothingEnabled = false;
+    drawBg(run ? run.t : 0);
+    if (!run) return;
+    const th = cfg.theme;
+    for (const m of run.mobs) {
+      const bob = Math.sin((run.t + m.bob) * 3) * S, sp = SPR[th.mob], ms = S * 1.3, sw = sp[0].length * ms;
+      const y = m.y + (m.landed ? 0 : bob);
+      // string from sign to creature
+      cx.fillStyle = th.sign[1]; cx.fillRect(m.x - 1, y + m.sh, 3, S * 2);
+      drawSign(m, m.x, y, m.landed ? m.item.answers[0] : null);
+      if (!(m.dead && !m.landed)) sprite(th.mob, m.x - sw / 2, y + m.sh + S * 2, th.mobPal, ms, Math.sin(run.t + m.bob) > 0);
+    }
+    // shots in flight
+    for (const sh of run.shots) {
+      const m = sh.m, tx = m.x, ty = m.y + m.sh + S * 8, x = sh.x0 + (tx - sh.x0) * sh.t, y = sh.y0 + (ty - sh.y0) * sh.t;
+      const ang = Math.atan2(ty - sh.y0, tx - sh.x0);
+      cx.save(); cx.translate(x, y); cx.rotate(ang);
+      cx.fillStyle = th.shot[0]; cx.fillRect(-S * 5, -S * .6, S * 8, S * 1.2); cx.fillStyle = th.shot[1]; cx.fillRect(S * 3, -S, S * 2, S * 2);
+      cx.restore();
+    }
+    for (const p of run.parts) { cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life * 2); cx.fillRect(p.x, p.y, p.s, p.s); }
+    cx.globalAlpha = 1;
+    for (const p of run.pops) { cx.globalAlpha = 1 - p.t; cx.font = `700 ${Math.round(S * 6)}px ${fontFam}`; cx.textAlign = 'center'; cx.fillStyle = '#000'; cx.fillText(p.txt, p.x + 2, p.y - p.t * 50 + 2); cx.fillStyle = p.c; cx.fillText(p.txt, p.x, p.y - p.t * 50); }
+    cx.globalAlpha = 1;
+    // the hero on the wall
+    const [hx, hy] = heroPos(), hs = S * 1.4, hn = th.hero || 'hero';
+    sprite(hn, hx - SPR[hn][0].length * hs / 2, hy - S * 4, th.heroPal, hs);
+  }
+  function loop(now) {
+    raf = RAF(loop);
+    const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; fps = fps * 0.95 + (dt ? 1 / dt : 60) * 0.05;
+    if (run && !run.paused && !run.over) step(dt);
+    else if (run && run.over) { for (const p of run.parts) { p.life -= dt; p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } }
+    draw();
+  }
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S = Math.max(3, Math.min(5, Math.round(Math.min(W, H) / 150)));
+    if (run) run.mobs.forEach(layoutMob);
+  }
+
+  // ── Screens ──
+  function screen(id) { ['wbIntro', 'wbPause', 'wbOver'].forEach(s => { $w(s).classList.toggle('on', s === id); if (s !== id) $w(s).innerHTML = ''; }); $w('wbBar').style.display = id ? 'none' : 'flex'; $w('wbTop').style.visibility = id === 'wbIntro' ? 'hidden' : 'visible'; }
+  function intro() {
+    const sp = store.get(cfg.storeKey + '.speed', 'normal'), best = store.get(cfg.storeKey + '.best', 0), n = cfg.items().length;
+    $w('wbIntro').innerHTML = `<div class="wbCard"><h2>${esc(cfg.title)}</h2><div class="sub">${esc(cfg.subtitle)}</div>
+      <ol>${cfg.howto.map(h => `<li>${h}</li>`).join('')}<li>Miss one and you lose a heart. You have three. A missed one comes back soon so you can try again.</li></ol>
+      <div class="stats">${n} ${n === 1 ? 'item' : 'items'} from your ticked choices on the title screen${best ? ` · best score here: <b>${best}</b>` : ''}</div>
+      <div class="speed">${Object.keys(SPEEDS).map(k => `<button class="mc-btn small${k === sp ? ' sel' : ''}" data-wbspeed="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+      <div class="btns"><button class="mc-btn big" id="wbGo">Start ▶</button><button class="mc-btn" id="wbBack">Back to the title screen</button></div></div>`;
+    screen('wbIntro');
+    setTimeout(() => { const b = $w('wbGo'); if (b) b.focus(); }, 50);
+  }
+  function start() {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    newRun(); if (!run.pool.length) return;
+    screen(null); updateTop(); showWave();
+    const inp = $w('wbIn'); inp.value = ''; inp.disabled = false; setTimeout(() => inp.focus(), 30);
+  }
+  function pause() { if (!run || run.over || run.paused) return; run.paused = true; $w('wbPause').innerHTML = `<div class="wbCard"><h2>Paused</h2><div class="btns"><button class="mc-btn big" id="wbResume">Resume</button><button class="mc-btn" id="wbQuit">Back to the title screen</button></div></div>`; screen('wbPause'); setTimeout(() => $w('wbResume').focus(), 30); }
+  function resume() { if (!run) return; run.paused = false; screen(null); last = performance.now(); setTimeout(() => $w('wbIn').focus(), 30); }
+  function gameOver() {
+    if (run.over) return; run.over = true; $w('wbIn').disabled = true; $w('wbIn').blur();
+    const best = store.get(cfg.storeKey + '.best', 0), isBest = run.score > best; if (isBest) store.set(cfg.storeKey + '.best', run.score);
+    const acc = run.shotsN ? Math.round(100 * (run.shotsN - run.wrongN) / run.shotsN) : 0;
+    const li = (m, cls) => [...m.keys()].map(it => `<li><span class="p">${esc(it.prompt)}${it.sub ? ` <i>(${esc(it.sub)})</i>` : ''}</span> → <span class="a">${esc(it.answers[0])}</span></li>`).join('');
+    let rev = '';
+    if (run.missed.size) rev += `<h4>Practise these</h4><ul>${li(run.missed)}</ul>`;
+    if (run.nearly.size) rev += `<h4>Check the accents</h4><ul>${li(run.nearly)}</ul>`;
+    $w('wbOver').innerHTML = `<div class="wbCard"><h2>${esc(cfg.overTitle || 'Game over')}</h2><div class="big">${run.score}</div>
+      <div class="stats">${isBest ? '<b style="color:#ffd84a">New best score!</b> · ' : best ? `Best: ${best} · ` : ''}${run.zapped} zapped · reached ${esc(cfg.waveWord || 'wave').toLowerCase()} ${run.wave} · ${acc}% of your shots hit</div>
+      ${rev ? `<div class="rev">${rev}</div>` : '<p style="text-align:center">No misses at all. Superb!</p>'}
+      <div class="btns"><button class="mc-btn big" id="wbAgain">Play again ▶</button><button class="mc-btn" id="wbBack">Back to the title screen</button></div></div>`;
+    screen('wbOver'); setTimeout(() => $w('wbAgain').focus(), 50);
+  }
+  function close() {
+    cancelAnimationFrame(raf); raf = 0; run = null; isOpen = false; const h = held; held = []; h.forEach(cb => RAF(cb));
+    root.classList.remove('on'); clearTimeout(msgT); $w('wbMsg').classList.remove('show');
+    if (cfg.onClose) cfg.onClose();
+  }
+  function insertAccent(ch) {
+    const inp = $w('wbIn'), s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+    inp.value = inp.value.slice(0, s) + ch + inp.value.slice(e); inp.focus(); inp.setSelectionRange(s + ch.length, s + ch.length);
+  }
+
+  function build() {
+    if (root) return;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    root = document.createElement('div'); root.id = 'wb';
+    root.innerHTML = `<canvas id="wbCv"></canvas>
+      <div id="wbTop"><div class="box" id="wbScore"></div><div style="display:flex;gap:8px;align-items:center"><div id="wbHearts"></div><button class="mc-btn small" id="wbPauseBtn">❚❚</button></div></div>
+      <div id="wbWave"></div><div id="wbMsg"></div>
+      <div id="wbBar"><div id="wbRow"><input id="wbIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type an answer and press Enter"><button class="mc-btn" id="wbFire">Zap ⚡</button></div><div id="wbAcc"></div></div>
+      <div class="wbScreen" id="wbIntro"></div><div class="wbScreen" id="wbPause"></div><div class="wbScreen" id="wbOver"></div>`;
+    document.body.appendChild(root);
+    cv = $w('wbCv'); cx = cv.getContext('2d');
+    window.addEventListener('resize', () => { if (root.classList.contains('on')) resize(); });
+    // keep the 3D game from seeing any key pressed here
+    ['keydown', 'keyup', 'keypress'].forEach(ev => root.addEventListener(ev, e => {
+      if (ev === 'keydown' && e.key === 'Escape') { if (run && run.paused) resume(); else if (run && !run.over && !$w('wbIntro').classList.contains('on')) pause(); e.preventDefault(); }
+      else if (ev === 'keydown' && e.key === 'Enter' && e.target.id === 'wbIn') { fire(); e.preventDefault(); }
+      e.stopPropagation();
+    }));
+    root.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) { if (run && !run.over && !run.paused) $w('wbIn').focus(); return; }
+      if (t.id === 'wbGo' || t.id === 'wbAgain') start();
+      else if (t.id === 'wbBack' || t.id === 'wbQuit') close();
+      else if (t.id === 'wbResume') resume();
+      else if (t.id === 'wbPauseBtn') pause();
+      else if (t.id === 'wbFire') fire();
+      else if (t.dataset.wbacc) insertAccent(t.dataset.wbacc);
+      else if (t.dataset.wbspeed) { store.set(cfg.storeKey + '.speed', t.dataset.wbspeed); root.querySelectorAll('[data-wbspeed]').forEach(b => b.classList.toggle('sel', b === t)); }
+      e.stopPropagation();
+    });
+    root.addEventListener('mousedown', e => { if (e.target.closest('[data-wbacc]')) e.preventDefault(); e.stopPropagation(); });
+    window.addEventListener('blur', () => { if (run && root.classList.contains('on')) pause(); });
+  }
+  function open(c) {
+    cfg = c; build();
+    fontFam = getComputedStyle(document.body).fontFamily || 'Lexend, Arial, sans-serif';
+    if (document.pointerLockElement) document.exitPointerLock();
+    $w('wbAcc').innerHTML = (cfg.accents || []).map(a => `<button class="mc-btn small" data-wbacc="${a}">${a}</button>`).join('');
+    const n = cfg.items().length;
+    root.classList.add('on'); resize(); run = null;
+    if (!n) { $w('wbIntro').innerHTML = `<div class="wbCard"><h2>${esc(cfg.title)}</h2><p>Nothing to practise with the current ticks. Tick some more on the title screen and try again.</p><div class="btns"><button class="mc-btn" id="wbBack">Back to the title screen</button></div></div>`; screen('wbIntro'); }
+    else intro();
+    isOpen = true; last = performance.now(); if (!raf) raf = RAF(loop);
+  }
+  return { open, close, judge: (it, s) => judge(it, s), get run() { return run; }, get fps() { return fps; }, _fire: fire, _gameOver: () => gameOver() };
+})();
+
+// ── Word Blaster for Les Mini-Jeux: uses the typed questions of the mode picked above ──
+function wbItems() {
+  const seen = new Map(), div = document.createElement('div');
+  for (let k = 0; k < 6; k++) {
+    let qs = [];
+    try { qs = MODE.buildQs(40, false, true); } catch (e) { qs = []; }
+    qs.forEach(q => {
+      if (!q.accept || !q.accept.length) return;
+      div.innerHTML = q.body || '';
+      div.querySelectorAll('svg,img,table').forEach(n => n.remove());
+      const fr = div.querySelector('.q-fr:not(.en)'), enEl = div.querySelector('.q-en');
+      let prompt, sub;
+      if (fr && fr.querySelector('.gap')) {
+        fr.querySelectorAll('.gap').forEach(g => g.textContent = '___');
+        prompt = fr.textContent.replace(/\s+/g, ' ').trim();
+        sub = (enEl ? enEl.textContent : q.en || '').replace(/\s+/g, ' ').trim();
+      } else { prompt = q.en; sub = q.wb || 'in French, with le, la, l’ or les'; }
+      if (!prompt || seen.has(prompt)) return;
+      seen.set(prompt, { prompt, sub, answers: q.accept.filter((a, i, A) => A.indexOf(a) === i) });
+    });
+  }
+  return [...seen.values()];
+}
+$('wbBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  WordBlaster.open({
+    title: 'Word Blaster: Les Lutins !', subtitle: `${MODE.grammar}. The cheeky elves are floating down over the village. Stop them with French.`,
+    howto: ['Each elf carries a French sentence with a gap, or an English word.', 'Type the missing French and press <b>Enter</b> to fire.', 'Use the buttons for é, è, à and ç. Forget an accent and you still hit, but for fewer points.'],
+    items: wbItems, accents: ACCENTS, storeKey: 'joyeuxNoel.wb', waveWord: 'Vague',
+    theme: { bg: 'noel', sky: ['#0b1330', '#2a3f78'], wall: ['#f4f7fb', '#cfdbe8'], sign: ['#fffbe8', '#8a2a2a'], ink: '#1a1a2a', ink2: '#4a4a6a',
+      mob: 'elf', mobPal: { G: '#3a9a3a', S: '#f2c29b', k: '#111', R: '#d12b2b', W: '#ffffff', Y: '#f5c518' }, burst: ['#3a9a3a', '#d12b2b', '#ffffff'],
+      hero: 'hero', heroPal: { H: '#1a1a2a', F: '#e8b88a', e: '#222', T: '#2a4a9a', L: '#c8102e', B: '#111' }, shot: ['#d9a35a', '#f1c27d'] },
+  });
+});
+</script>
+<!-- /WORD BLASTER -->
+</body>
+</html>

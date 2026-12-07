@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche PR · La Nuit des Lutins</title>
+<style>
+@font-face{font-family:"Press Start 2P";src:url(data:font/woff2;base64,{{PS}}) format("woff2")}
+@font-face{font-family:VT323;src:url(data:font/woff2;base64,{{VT}}) format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:19px/1.2 VT323,monospace;color:#1b1b1b;background:#fff}
+.page{width:210mm;height:297mm;padding:10mm 12mm 7mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column;gap:3mm}
+.page:last-child{page-break-after:auto}
+.page>*{flex-shrink:0}
+h1,h2,.px{font-family:"Press Start 2P",monospace;font-weight:400}
+.top{background:linear-gradient(#0d1530,#24386e);color:#fff;padding:5mm 6mm 0;margin:-10mm -12mm 0;position:relative;overflow:hidden}
+.top h1{font-size:23px;margin:0 0 3mm;text-shadow:3px 3px 0 #000;line-height:1.3}
+.top .tag{font-family:"Press Start 2P";font-size:9px;color:#ffe08a;letter-spacing:.06em}
+.top .who{display:flex;gap:6mm;margin:2mm 0 3mm;font-size:20px}
+.top .who span{flex:1;border-bottom:2px dashed #b9c8f0;padding-bottom:1mm}
+.top .sp{position:absolute;right:8mm;top:5mm;display:flex;gap:3mm}
+.top .sp svg{width:15mm;height:15mm}
+.flake{position:absolute;width:5px;height:5px;background:#fff}
+.ground{height:6mm;margin:0 -6mm;background:linear-gradient(#fff 0 2.6mm,#dfe9f5 2.6mm 3.6mm,transparent 3.6mm),repeating-linear-gradient(90deg,#0000 0 9mm,#0003 9mm 9.5mm),linear-gradient(#7a5232,#5e3d22)}
+.story{font-size:19px;line-height:1.2;margin:0}
+.box{border:3px solid #1b1b1b;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #8b8b8b;background:#ececec;padding:2.4mm 4mm}
+h2{font-size:11px;margin:0 0 2.5mm;display:flex;align-items:center;gap:3mm;line-height:1.4}
+h2 .n{background:#3f8f2b;color:#fff;padding:2px 6px 3px;border:2px solid #000;text-shadow:1px 1px 0 #000}
+h2 svg{width:7mm;height:7mm;flex:none}
+.inst{margin:0 0 1.5mm;font-size:18px;line-height:1.15}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+table{border-collapse:collapse;width:100%}
+td,th{border:2px solid #1b1b1b;padding:.6mm 2mm;text-align:left;font-weight:400;height:6.3mm;background:#fff}
+th{background:#8b8b8b;color:#fff;font-family:"Press Start 2P";font-size:8px;text-shadow:1px 1px 0 #000}
+td.w{width:44%}
+.tip{background:#fff7d6;border:2px dashed #8a6a00;padding:1.5mm 3mm;font-size:17px;margin-top:2mm;line-height:1.15}
+.tip b{font-weight:400;background:#ffe08a;padding:0 3px}
+.diary{background:#fffbe8;border:3px solid #1b1b1b;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #c9b98a;padding:3mm 5mm;font-size:19px;line-height:1.36}
+.diary h3{font-family:"Press Start 2P";font-size:9px;margin:0 0 1.5mm;font-weight:400;color:#8a2a2a}
+.g{display:inline-block;min-width:24mm;border-bottom:2px solid #1b1b1b;height:1.05em;vertical-align:baseline}
+.g i{font:8px "Press Start 2P";color:#8a2a2a;font-style:normal;vertical-align:top;margin-left:1px}
+.inf{color:#555}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 6mm;font-size:20px}
+.pr div{white-space:nowrap}
+.pr .g{min-width:16mm;margin-left:2mm}
+.lock{display:grid;grid-template-columns:auto 1fr;gap:5mm;align-items:center}
+.padlock{width:24mm}
+.codes{display:flex;gap:3mm;margin-top:1.5mm}
+.codes span{width:10mm;height:10mm;border:3px solid #1b1b1b;background:#fff;box-shadow:inset 2px 2px 0 #8b8b8b;display:grid;place-items:center;font:16px "Press Start 2P"}
+.clue{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin-top:2mm}
+.clue div{background:#fff;border:2px solid #1b1b1b;padding:.8mm 2mm;text-align:center;font-size:21px}
+.clue small{display:block;font:8px "Press Start 2P";color:#8a2a2a;margin-bottom:1mm}
+.lines div{border-bottom:2px solid #9a9a9a;height:6.8mm}
+.stars{color:#c99a00;font-family:"Press Start 2P";font-size:10px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:16px;color:#555}
+.key td{height:auto;font-size:17px;padding:.3mm 2mm}
+.key .a{color:#1d6a1d}
+.ans{columns:4;column-gap:8mm;font-size:19px;line-height:1.35;margin:0;padding-left:7mm}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="top">
+    <div class="tag">FICHE PR · LES VERBES EN -ER · JOYEUX NOËL</div>
+    <h1>La Nuit<br>des Lutins</h1>
+    <div class="sp">{{SPR:lutins}}{{SPR:renne}}{{SPR:traineau}}</div>
+    <div class="who"><span>Nom :</span><span>Classe :</span><span>Date :</span></div>
+    {{FLAKES}}
+    <div class="ground"></div>
+  </div>
+  <p class="story">You escaped from the village. Now Pip, the youngest elf, needs you. He left his Christmas Eve diary out in the snow, and the snow melted every verb ending! Learn the twenty verbs, rebuild the endings, fix Pip's diary and crack the code on Father Christmas's padlock.</p>
+
+  <div class="box">
+    <h2><span class="n">1</span> Le Livre des Verbes {{SPR:cadeaux}}</h2>
+    <p class="inst">Write the English for the first ten verbs and the French for the other ten. Every French verb ends in -er.</p>
+    <div class="cols">
+      <table><tr><th>Français</th><th>English</th></tr>{{VTAB1}}</table>
+      <table><tr><th>English</th><th>Français</th></tr>{{VTAB2}}</table>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">2</span> La Table de Fabrication {{SPR:etoile}}</h2>
+    <p class="inst">Craft every form of <b style="font-weight:400;background:#ffe08a;padding:0 3px">chanter</b> (to sing) and <b style="font-weight:400;background:#ffe08a;padding:0 3px">voyager</b> (to travel). Write what each pronoun means too.</p>
+    <table>
+      <tr><th>Pronom</th><th>English</th><th>chanter</th><th>voyager</th></tr>
+      <tr><td>je</td><td></td><td>je chant<b style="font-weight:400;color:#8a2a2a">e</b></td><td></td></tr>
+      <tr><td>tu</td><td></td><td></td><td></td></tr>
+      <tr><td>il / elle</td><td></td><td></td><td></td></tr>
+      <tr><td>nous</td><td></td><td></td><td></td></tr>
+      <tr><td>vous</td><td></td><td></td><td></td></tr>
+      <tr><td>ils / elles</td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="tip">The recipe: take off <b>-er</b>, then add <b>e, es, e, ons, ez, ent</b>.<br>Watch out! Je + a vowel or h makes <b>j'</b>: j'aime, j'écoute, j'étudie, j'habite, j'aide. Nous <b>mangeons</b>, <b>nageons</b> and <b>voyageons</b> keep the e. Nous <b>commençons</b> takes a ç.</div>
+  </div>
+  <div class="foot"><span>L'Évasion de Noël · Fiche PR</span><span>1 / 2</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="box" style="padding:0;border:0;box-shadow:none;background:none">
+    <h2><span class="n">3</span> Le Journal de Pip {{SPR:lutins}}</h2>
+    <p class="inst">Write the right form of the verb in brackets on each line. Use every verb once.</p>
+    <div class="diary">
+      <h3>Le 24 décembre, au pôle Nord</h3>
+      Je m'appelle Pip et j'<span class="g"><i>1</i></span> <span class="inf">(habiter)</span> au pôle Nord avec le Père Noël. Aujourd'hui, nous <span class="g"><i>2</i></span> <span class="inf">(commencer)</span> le travail à six heures. Les lutins <span class="g"><i>3</i></span> <span class="inf">(travailler)</span> dans l'atelier et moi, j'<span class="g"><i>4</i></span> <span class="inf">(aider)</span> le Père Noël.
+      À midi, nous <span class="g"><i>5</i></span> <span class="inf">(manger)</span> une soupe chaude. Ma copine Lila <span class="g"><i>6</i></span> <span class="inf">(téléphoner)</span> à sa grand-mère et je <span class="g"><i>7</i></span> <span class="inf">(chercher)</span> les cadeaux perdus.
+      L'après-midi, les rennes <span class="g"><i>8</i></span> <span class="inf">(nager)</span> dans le lac. Tu <span class="g"><i>9</i></span> <span class="inf">(penser)</span> que c'est bizarre ? Moi aussi ! Comète <span class="g"><i>10</i></span> <span class="inf">(détester)</span> l'eau froide, mais Éclair l'<span class="g"><i>11</i></span> <span class="inf">(aimer)</span>.
+      Le soir, nous <span class="g"><i>12</i></span> <span class="inf">(voyager)</span> en traîneau. Vous <span class="g"><i>13</i></span> <span class="inf">(regarder)</span> les étoiles avec nous ? D'abord, nous <span class="g"><i>14</i></span> <span class="inf">(visiter)</span> Paris. Les enfants <span class="g"><i>15</i></span> <span class="inf">(étudier)</span> ? Non ! Ils dorment.
+      Dans le traîneau, je <span class="g"><i>16</i></span> <span class="inf">(parler)</span> aux rennes et ils m'<span class="g"><i>17</i></span> <span class="inf">(écouter)</span>. Le Père Noël <span class="g"><i>18</i></span> <span class="inf">(chanter)</span> très fort et les lutins <span class="g"><i>19</i></span> <span class="inf">(danser)</span>. Moi, je <span class="g"><i>20</i></span> <span class="inf">(jouer)</span> avec la neige. Quelle nuit !
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">4</span> Les Pronoms {{SPR:boule}}</h2>
+    <p class="inst">Which pronoun can replace the words in bold? Write it on the line.</p>
+    <div class="pr">
+      <div><b style="font-weight:400;background:#ffe08a">Le Père Noël</b>&nbsp;chante. →<span class="g"></span></div>
+      <div><b style="font-weight:400;background:#ffe08a">Les lutins</b>&nbsp;dansent. →<span class="g"></span></div>
+      <div><b style="font-weight:400;background:#ffe08a">Lila et moi</b>&nbsp;mangeons. →<span class="g"></span></div>
+      <div><b style="font-weight:400;background:#ffe08a">Lila et Rose</b>&nbsp;écoutent. →<span class="g"></span></div>
+      <div><b style="font-weight:400;background:#ffe08a">Toi et Pip</b>&nbsp;travaillez. →<span class="g"></span></div>
+      <div><b style="font-weight:400;background:#ffe08a">Le renne et l'étoile</b>&nbsp;voyagent. →<span class="g"></span></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">5</span> Le Défi : le Cadenas du Père Noël {{SPR:pere}}</h2>
+    <div class="lock">
+      <svg class="padlock" viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="8" height="2" fill="#9e9e9e"/><rect x="3" y="1" width="2" height="7" fill="#9e9e9e"/><rect x="11" y="1" width="2" height="7" fill="#9e9e9e"/><rect x="1" y="7" width="14" height="11" fill="#f5c518"/><rect x="1" y="7" width="14" height="1" fill="#c99a00"/><rect x="7" y="11" width="2" height="4" fill="#1b1b1b"/><rect x="1" y="17" width="14" height="1" fill="#c99a00"/></svg>
+      <div>
+        <p class="inst" style="margin:0">The padlock opens with a four-digit code. Each pronoun has a number: <b style="font-weight:400">je 1 · tu 2 · il/elle 3 · nous 4 · vous 5 · ils/elles 6</b>. Look at each verb form, work out who is doing it, then write that number.</p>
+        <div class="clue"><div><small>A</small>mangeons</div><div><small>B</small>chantes</div><div><small>C</small>travaillez</div><div><small>D</small>écoutent</div></div>
+        <div class="codes"><span style="font:9px 'Press Start 2P';width:auto;border:0;box-shadow:none;background:none;padding-right:2mm">CODE</span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">+</span> Défi d'or {{SPR:etoile}}{{SPR:etoile}}{{SPR:etoile}}</h2>
+    <p class="inst">Write three sentences about <u>your</u> Christmas. Use three different verbs from the list and three different pronouns.</p>
+    <div class="lines"><div></div><div></div><div></div></div>
+  </div>
+  <div class="foot"><span>L'Évasion de Noël · Fiche PR</span><span>2 / 2</span></div>
+</section>
+
+<!-- ANSWERS -->
+<section class="page">
+  <div class="top" style="padding-bottom:4mm">
+    <div class="tag">POUR LE PROFESSEUR · FOR THE TEACHER</div>
+    <h1 style="font-size:18px;margin:0">Les Réponses</h1>
+  </div>
+  <div class="box key">
+    <h2><span class="n">1</span> Le Livre des Verbes</h2>
+    <div class="cols"><table>{{KEY1}}</table><table>{{KEY2}}</table></div>
+  </div>
+  <div class="box key">
+    <h2><span class="n">2</span> La Table de Fabrication</h2>
+    <table><tr><th>Pronom</th><th>English</th><th>chanter</th><th>voyager</th></tr>
+      <tr><td>je</td><td>I</td><td class="a">je chante</td><td class="a">je voyage</td></tr>
+      <tr><td>tu</td><td>you (one friend)</td><td class="a">tu chantes</td><td class="a">tu voyages</td></tr>
+      <tr><td>il / elle</td><td>he / she</td><td class="a">il / elle chante</td><td class="a">il / elle voyage</td></tr>
+      <tr><td>nous</td><td>we</td><td class="a">nous chantons</td><td class="a">nous voyageons</td></tr>
+      <tr><td>vous</td><td>you (polite, or a group)</td><td class="a">vous chantez</td><td class="a">vous voyagez</td></tr>
+      <tr><td>ils / elles</td><td>they</td><td class="a">ils / elles chantent</td><td class="a">ils / elles voyagent</td></tr></table>
+  </div>
+  <div class="box key">
+    <h2><span class="n">3</span> Le Journal de Pip</h2>
+    <ol class="ans">
+      <li>(j')habite</li><li>commençons</li><li>travaillent</li><li>(j')aide</li><li>mangeons</li><li>téléphone</li><li>cherche</li><li>nagent</li><li>penses</li><li>déteste</li>
+      <li>aime</li><li>voyageons</li><li>regardez</li><li>visitons</li><li>étudient</li><li>parle</li><li>écoutent</li><li>chante</li><li>dansent</li><li>joue</li>
+    </ol>
+  </div>
+  <div class="box key">
+    <h2><span class="n">4</span> Les Pronoms <span style="margin-left:auto"></span><span class="n">5</span> Le Cadenas</h2>
+    <div class="cols">
+      <p style="margin:0;font-size:19px;line-height:1.4">il · ils · nous · elles · vous · ils<br><span style="color:#555">Le renne et l'étoile: one masculine word in the group makes it <b style="font-weight:400">ils</b>.</span></p>
+      <p style="margin:0;font-size:19px;line-height:1.4">A nous 4 · B tu 2 · C vous 5 · D ils/elles 6<br>The code is <b style="font:16px 'Press Start 2P';color:#1d6a1d">4256</b></p>
+    </div>
+  </div>
+  <div class="foot"><span>L'Évasion de Noël · Fiche PR · answers</span><span>Words: Linguascope Joyeux Noël · verbs: department -er list</span></div>
+</section>
+</body>
+</html>
