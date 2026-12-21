@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mode facile 2 · Joyeux Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a gentle, bright Christmas activity book for the youngest pupils, round two: numbers to twenty and pronouns
+   IDEA: an elves' workshop of four new games: join the dots, the advent calendar, count the things, the pronoun sleighs
+   PICTURE: the activity fills the screen; the dot-to-dot becomes a red stocking, the calendar doors open on pictures
+   COLOUR+TYPE: night navy band, stone panels, Christmas red/green/gold; Press Start 2P titles, VT323 text
+   LAYOUT: top bar with stars, four big tabs, one activity at a time; sized to fit an iPad screen without scrolling */
+:root{color-scheme:light;--ink:#1b1b1b;--gold:#f5c518;--grey:#c6c6c6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:#24386e;color:#fff;font:24px/1.2 VT323,ui-monospace,monospace;overflow-x:clip;-webkit-user-select:none;user-select:none;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.px{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:#8b8b8b;color:#fff;text-shadow:2px 2px 0 #333;border:3px solid #000;box-shadow:inset 3px 3px 0 #c6c6c6,inset -3px -3px 0 #555;min-height:52px;padding:6px 16px;font-size:24px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translateY(2px)}.btn.go{background:#3f8f2b}.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.sp{shape-rendering:crispEdges;display:block}
+.panel{background:var(--grey);color:var(--ink);border:3px solid #000;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{background:#3e3e3e;border-bottom:4px solid #000;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px) 10px}
+.hud h1{font-size:clamp(14px,2.6vw,20px);margin:0;text-shadow:3px 3px 0 #000}
+.stars{display:flex;gap:4px}.stars span{width:46px;height:46px;background:#8b8b8b;border:2px solid #000;box-shadow:inset 3px 3px 0 #555,inset -3px -3px 0 #c6c6c6;display:grid;place-items:center}
+.stars svg{width:32px;height:32px}.stars span:not(.on) svg{opacity:.18;filter:grayscale(1)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px max(4vw,14px) 0;max-width:1100px;margin:0 auto}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 12px;background:#7d5228;border:3px solid #000;box-shadow:inset 3px 3px 0 #a0703c,inset -3px -3px 0 #4a3018;text-align:center;font-size:21px;line-height:1;min-height:52px}
+.tab svg{width:44px;height:44px}.tab b{font:10px "Press Start 2P";line-height:1.4}
+.tab[aria-selected=true]{background:#3f8f2b;box-shadow:inset 3px 3px 0 #6cc04a,inset -3px -3px 0 #245a18}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tab .done{font-size:18px;color:#ffe08a}
+main{max-width:1100px;margin:0 auto;padding:14px max(4vw,14px) 28px}
+.act{padding:16px 18px 20px}
+.act h2{font-size:clamp(13px,2.2vw,17px);margin:0 0 6px}
+.inst{margin:0 0 12px;font-size:24px}.inst small{display:block;color:#555;font-size:20px}
+.msg{min-height:34px;font-size:26px;color:#1d6a1d;margin-top:10px}.msg.no{color:#a11d1d}
+.ask{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fffbe8;border:3px dashed #8a6a00;padding:8px 14px;margin-bottom:12px;color:#1b1b1b}
+.ask span{font-size:24px}.ask b{font:clamp(18px,3.4vw,28px) "Press Start 2P";color:#8a2a2a;line-height:1.3}
+.help{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;font-size:21px;color:#1b1b1b}
+.help div{background:#fff;border:2px solid #000;padding:2px 6px;display:flex;justify-content:space-between;gap:6px}.help b{font:11px "Press Start 2P";align-self:center}
+@media(max-width:600px){.tab b{font-size:8px}.tab svg{width:36px;height:36px}.tab span:not(.done){display:none}.help{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hud">
+  <a class="btn" href="easy.html">◀ Round 1</a>
+  <h1>Mode facile 2</h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <a class="btn" href="Easy-worksheet-2-joyeux-noel.pdf" target="_blank" download>Fiche 2 (PDF)</a>
+</header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+
+<main>
+<style>
+.dotw{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.dots{display:block;width:min(100%,560px,max(300px,calc((100svh - 470px) * .917)));margin:0 auto;background:#fff;border:3px solid #000;touch-action:manipulation}
+.dots .d{cursor:pointer}.dots .d circle.v{fill:#1b1b1b}.dots .d.done circle.v{fill:#d12b2b}
+.dots .d text{font:5px "Press Start 2P";fill:#1b1b1b;pointer-events:none}
+.dots .d.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.dots .fillS{fill:#d12b2b;opacity:0;transition:opacity 1.4s}.dots .cuff{fill:#fff;opacity:0;transition:opacity 1.4s .5s}
+.dots.full .fillS{opacity:1}.dots.full .cuff{opacity:1}.dots.full .d{opacity:0;transition:opacity .8s}
+@media(max-width:820px){.dotw{grid-template-columns:1fr}}
+</style>
+<section class="panel act" id="a0" role="tabpanel">
+  <h2>Relie les points · Join the dots</h2>
+  <p class="inst">Read the number in French. Tap that dot to join it. <small>Start at un (1) and go all the way to vingt (20).</small></p>
+  <div class="ask"><span>Touche :</span><b id="dword"></b></div>
+  <div class="dotw"><svg class="dots" id="dots" viewBox="0 0 110 120"></svg>
+    <div><div class="msg" id="dmsg" aria-live="polite"></div><button class="btn" id="dhelp" style="width:100%">Aide : les nombres</button><div class="help" id="dhelpbox" hidden></div><button class="btn" id="dreset" style="margin-top:8px;width:100%">Recommencer</button></div></div>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;background:#7d5228;border:3px solid #000;padding:12px;box-shadow:inset 3px 3px 0 #a0703c,inset -3px -3px 0 #4a3018}
+.door{all:unset;cursor:pointer;aspect-ratio:1/1.05;position:relative;perspective:400px;touch-action:manipulation}
+.door .in,.door .out{position:absolute;inset:0;border:3px solid #000;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s}
+.door .out{background:#d12b2b;box-shadow:inset 3px 3px 0 #ff6b6b,inset -3px -3px 0 #8e1b1b;font:clamp(16px,3.4vw,30px) "Press Start 2P";color:#fff;text-shadow:2px 2px 0 #000;transform-origin:left center}
+.door:nth-child(3n) .out{background:#3f8f2b;box-shadow:inset 3px 3px 0 #6cc04a,inset -3px -3px 0 #245a18}
+.door:nth-child(4n) .out{background:#2f6fd6;box-shadow:inset 3px 3px 0 #7fb0ff,inset -3px -3px 0 #1b4a9a}
+.door .in{background:#fffbe8;color:#1b1b1b;font-size:clamp(14px,2.2vw,20px);line-height:1;text-align:center;align-content:center;gap:2px;padding:4px}
+.door .in svg{width:60%;height:auto;margin:0 auto}
+.door.open .out{transform:rotateY(-105deg)}
+.door.shake{animation:shk2 .3s}@keyframes shk2{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cal{width:min(100%,640px,max(320px,calc((100svh - 470px) * 1.25)));margin:0 auto}
+</style>
+<section class="panel act" id="a1" role="tabpanel" hidden>
+  <h2>Le calendrier de l'Avent · Advent calendar</h2>
+  <p class="inst">Read the number in French. Open that door to find a Christmas surprise.</p>
+  <div class="ask"><span>Ouvre la porte :</span><b id="cword"></b></div>
+  <div class="cal" id="cal"></div>
+  <div class="msg" id="calmsg" aria-live="polite"></div>
+  <button class="btn" id="chelp">Aide : les nombres</button><div class="help" id="chelpbox" hidden></div>
+</section>
+
+<style>
+.cnt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#fff;border:3px solid #000;padding:12px;min-height:220px;align-content:center}
+.cnt button{all:unset;cursor:pointer;width:clamp(46px,8vw,64px);height:clamp(46px,8vw,64px);display:grid;place-items:center;position:relative;touch-action:manipulation}
+.cnt button svg{width:86%;height:86%}.cnt button.t svg{opacity:.35}
+.cnt button.t::after{content:attr(data-n);position:absolute;inset:auto 0 0 auto;font:11px "Press Start 2P";background:#3f8f2b;color:#fff;padding:3px 4px;border:2px solid #000}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.opts .btn{font:clamp(13px,2.4vw,18px) "Press Start 2P";min-height:64px;text-shadow:2px 2px 0 #000}
+.opts .btn.ok{background:#2e9e3a}.opts .btn.no{background:#b52a2a}
+</style>
+<section class="panel act" id="a2" role="tabpanel" hidden>
+  <h2>Compte ! · Count</h2>
+  <p class="inst">Count the pictures. Tap each one as you count it. Then choose the number in French.</p>
+  <div class="ask"><span id="qtext"></span><b id="qround"></b></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="opts" id="opts"></div>
+  <div class="msg" id="cmsg" aria-live="polite"></div>
+</section>
+
+<style>
+.card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#dfe9f5;border:3px solid #000;padding:14px;margin:0 auto 12px;max-width:420px;color:#1b1b1b;animation:slide .35s}
+@keyframes slide{from{transform:translateY(-20px);opacity:0}}
+.card .pics{display:flex;gap:10px;justify-content:center}.card .pics svg{width:clamp(70px,14vw,110px);height:auto}
+.card b{font:clamp(14px,2.8vw,20px) "Press Start 2P";text-align:center;line-height:1.4}
+.bubble{position:relative;background:#fffbe8;border:3px solid #000;border-radius:14px;padding:8px 14px;font-size:30px}
+.sleighs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sleigh{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;background:#7d5228;border:3px solid #000;padding:8px 4px 10px;box-shadow:inset 3px 3px 0 #a0703c,inset -3px -3px 0 #4a3018;touch-action:manipulation}
+.sleigh svg{width:56px;height:56px}.sleigh b{font:clamp(14px,2.6vw,20px) "Press Start 2P";color:#fff;text-shadow:2px 2px 0 #000}.sleigh small{font-size:19px;color:#ffe08a}
+.sleigh.ok{background:#2e9e3a}.sleigh.no{background:#b52a2a}
+.sleigh:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.score{display:flex;gap:4px;justify-content:center;margin:10px 0 0}.score i{width:22px;height:22px;border:2px solid #000;background:#fff}.score i.on{background:#f5c518}
+</style>
+<section class="panel act" id="a3" role="tabpanel" hidden>
+  <h2>Les pronoms · Pronoun sleighs</h2>
+  <p class="inst">Who is it? Put the card in the right sleigh. <small>il = he · elle = she · ils = they (boys, or a mix) · elles = they (all girls)</small></p>
+  <div id="pcard"></div>
+  <div class="sleighs" id="sleighs"></div>
+  <div class="score" id="pscore"></div>
+  <div class="msg" id="pmsg" aria-live="polite"></div>
+</section>
+</main>
+
+<style>
+.win{position:fixed;inset:0;z-index:40;background:#0005;display:grid;place-items:end center;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.win .panel{padding:24px;text-align:center;max-width:460px}.win h2{font-size:18px;margin:0 0 10px}.win svg{width:96px;height:96px;margin:0 auto 10px}
+</style>
+<div class="win" id="win" hidden><div class="panel"><div id="wpic"></div><h2 id="wh"></h2><p id="wp" style="font-size:26px;margin:0 0 14px"></p><button class="btn go" id="wok">Super !</button></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const PAL = {k:"#1b1b1b",w:"#ffffff",r:"#d12b2b",g:"#3fa33a",y:"#f5c518",b:"#8b5a2b",o:"#e8812a",l:"#2f6fd6",s:"#cfe3ff",x:"#9e9e9e",p:"#f2c29b"};
+const SP = {
+  etoile:"...yy...|...yy...|yyyyyyyy|.yyyyyy.|..yyyy..|.yy..yy.|yy....yy|........",
+  sapin:"...yy...|...gg...|..gggg..|.ggrggg.|..gggg..|.ggggyg.|gggggggg|...bb...",
+  cadeaux:"..y..y..|...yy...|rrryyrrr|rrryyrrr|yyyyyyyy|rrryyrrr|rrryyrrr|rrryyrrr",
+  renne:"b.b..b.b|.bb..bb.|..bbbb..|..kbbk..|..bbbb..|..bkkb..|..bbbb..|..b..b..",
+  traineau:"r.......|rr......|rrr..rrr|rrrrrrrr|rrrrrrr.|.y...y..|yyyyyyyy|........",
+  pere:"...rr...|..rrrr.w|.wwwwww.|.pppppp.|.pkppkp.|.wwwwww.|..wwww..|...ww...",
+  boule:"...yy...|...xx...|..llll..|.lwllll.|.llllll.|.llllll.|..llll..|........",
+  lutins:"...gg...|..gggg..|.ggggggy|.pppppp.|.pkppkp.|.pprrpp.|..gggg..|..g..g..",
+  bonhomme:"..kkkk..|.kkkkkk.|..wwww..|..kwwk..|..wwow..|.rrrrrr.|.wwwwww.|..wwww..",
+  chaussette:"..wwww..|..rrrr..|..rwrr..|..rrrr..|..rrwr..|rrrrrr..|rrrrrr..|.rrrr...",
+  cloche:"..rrrr..|...yy...|..yyyy..|..yyyy..|.yyyyyy.|.yyyyyy.|yyyyyyyy|...kk..."};
+const spr = (k, rc = {}) => `<svg class="sp" viewBox="0 0 8 8" aria-hidden="true">${SP[k].split("|").map((row, y) => [...row].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${rc[c] || PAL[c]}"/>`).join("")).join("")}</svg>`;
+const GIRL = { g: "#d12b2b", y: "#f5c518" };   // a girl elf wears red
+const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const NW = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt"];
+let AC;
+function beep(ok, big) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, notes = big ? [660, 880, 1100, 1320] : ok ? [660, 990] : [180];
+  notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "square"; o.frequency.value = f; g.gain.value = .035; o.connect(g).connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + (ok ? .12 : .25)); }); } catch (e) {} }
+const helpHtml = `${NW.slice(1).map((w, i) => `<div><b>${i + 1}</b><span>${w}</span></div>`).join("")}`;
+[["#dhelp", "#dhelpbox"], ["#chelp", "#chelpbox"]].forEach(([b, box]) => { $(box).innerHTML = helpHtml; $(b).addEventListener("click", () => $(box).hidden = !$(box).hidden); });
+
+// ── progress ──
+const K = "evasion-noel-easy2-v1";
+let done; try { done = JSON.parse(localStorage.getItem(K)) || [0, 0, 0, 0]; } catch (e) { done = [0, 0, 0, 0]; }
+const save = () => { try { localStorage.setItem(K, JSON.stringify(done)); } catch (e) {} };
+const TABS = [["Les points", "Dots", "chaussette"], ["Calendrier", "Advent", "cadeaux"], ["Compte !", "Count", "boule"], ["Pronoms", "Pronouns", "traineau"]];
+let cur = 0;
+function renderTop() {
+  $("#stars").innerHTML = done.map(d => `<span class="${d ? "on" : ""}">${spr("etoile")}</span>`).join("");
+  $("#tabs").innerHTML = TABS.map(([fr, en, s], i) => `<button class="tab" role="tab" id="t${i}" aria-controls="a${i}" aria-selected="${i === cur}">${spr(s)}<b>${fr}</b><span>${en}</span>${done[i] ? '<span class="done">★ fini</span>' : ""}</button>`).join("");
+}
+function show(i) { cur = i; for (let k = 0; k < 4; k++) $("#a" + k).hidden = k !== i; renderTop(); try { history.replaceState(null, "", "#" + ["points", "calendrier", "compte", "pronoms"][i]); } catch (e) {} }
+$("#tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) show(+t.id.slice(1)); });
+function finish(i, title, text, pic, wait) {
+  const first = !done[i]; done[i] = 1; save(); renderTop(); beep(true, true);
+  $("#wpic").innerHTML = spr(pic); $("#wh").textContent = title;
+  $("#wp").textContent = text + (done.every(Boolean) && first ? " Tu as les 4 étoiles ! Joyeux Noël !" : "");
+  setTimeout(() => { $("#win").hidden = false; $("#wok").focus(); }, wait || 500);
+}
+$("#wok").addEventListener("click", () => $("#win").hidden = true);
+
+// ── 1 · join the dots: a stocking ──
+const PTS = [[30, 6], [50, 6], [70, 6], [70, 23], [70, 40], [70, 57], [80, 66], [92, 72], [98, 84], [96, 98], [86, 108], [72, 112], [56, 112], [42, 108], [32, 98], [28, 86], [29, 70], [30, 54], [30, 38], [30, 22]];
+let dnext = 1;
+function dotsBuild() {
+  dnext = 1; $("#dots").classList.remove("full"); $("#dmsg").textContent = "";
+  const poly = PTS.map(p => p.join(",")).join(" ");
+  $("#dots").innerHTML = `<polygon class="fillS" points="${poly}"/><polygon class="cuff" points="30,6 70,6 70,22 30,22"/><polyline id="dline" points="" fill="none" stroke="#1b1b1b" stroke-width="1.2" stroke-linejoin="round"/>` +
+    PTS.map(([x, y], i) => { const lx = x > 60 ? x + 4 : x - 4, anchor = x > 60 ? "start" : "end";
+      return `<g class="d" data-n="${i + 1}"><circle cx="${x}" cy="${y}" r="7" fill="transparent"/><circle class="v" cx="${x}" cy="${y}" r="1.8"/><text x="${lx}" y="${y + 2}" text-anchor="${anchor}">${i + 1}</text></g>`; }).join("");
+  $("#dword").textContent = NW[1];
+}
+$("#dots").addEventListener("pointerdown", e => {
+  const g = e.target.closest(".d"); if (!g || dnext > 20) return;
+  const n = +g.dataset.n;
+  if (n !== dnext) { g.classList.remove("shake"); void g.getBBox(); g.classList.add("shake"); beep(false); $("#dmsg").className = "msg no"; $("#dmsg").textContent = `Non, c'est ${NW[n]} (${n}).`; return; }
+  g.classList.add("done"); beep(true); $("#dmsg").className = "msg"; $("#dmsg").textContent = `${NW[n]} = ${n}`;
+  $("#dline").setAttribute("points", PTS.slice(0, n).map(p => p.join(",")).join(" ") + (n === 20 ? " " + PTS[0].join(",") : ""));
+  dnext++;
+  if (dnext > 20) { $("#dword").textContent = "Bravo !"; setTimeout(() => $("#dots").classList.add("full"), 300); $("#dmsg").textContent = "C'est une chaussette de Noël !"; finish(0, "Bravo !", "Tu as compté jusqu'à vingt !", "chaussette", 2200); }
+  else $("#dword").textContent = NW[dnext];
+});
+$("#dreset").addEventListener("click", dotsBuild);
+
+// ── 2 · the advent calendar ──
+const SURPRISE = [["etoile", "l'étoile"], ["sapin", "le sapin"], ["cadeaux", "le cadeau"], ["renne", "le renne"], ["traineau", "le traîneau"], ["pere", "le Père Noël"], ["boule", "la boule"], ["lutins", "le lutin"], ["bonhomme", "le bonhomme de neige"], ["chaussette", "la chaussette"]];
+let order = [], ci = 0;
+function calBuild() {
+  const nums = shuf(Array.from({ length: 20 }, (_, i) => i + 1)), gifts = shuf([...SURPRISE, ...SURPRISE]);
+  $("#cal").innerHTML = nums.map((n, i) => `<button class="door" data-n="${n}" aria-label="Porte ${n}"><span class="in">${spr(gifts[i][0])}<span>${gifts[i][1]}</span></span><span class="out">${n}</span></button>`).join("");
+  order = shuf(nums); ci = 0; $("#cword").textContent = NW[order[0]]; $("#calmsg").textContent = "";
+}
+$("#cal").addEventListener("click", e => {
+  const d = e.target.closest(".door"); if (!d || d.classList.contains("open") || ci >= 20) return;
+  const n = +d.dataset.n;
+  if (n !== order[ci]) { d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); beep(false); $("#calmsg").className = "msg no"; $("#calmsg").textContent = `Non, ${n} c'est ${NW[n]}.`; return; }
+  d.classList.add("open"); beep(true); $("#calmsg").className = "msg"; $("#calmsg").textContent = `${NW[n]} = ${n} · ${d.querySelector(".in span").textContent}`;
+  ci++;
+  if (ci === 20) { $("#cword").textContent = "Bravo !"; finish(1, "Bravo !", "Tu as ouvert les 20 portes !", "cadeaux", 900); }
+  else $("#cword").textContent = NW[order[ci]];
+});
+
+// ── 3 · count ──
+const KINDS = [["etoile", "d'étoiles"], ["boule", "de boules"], ["sapin", "de sapins"], ["cadeaux", "de cadeaux"], ["renne", "de rennes"], ["cloche", "de cloches"]];
+let CQ = [], cq = 0, tally = 0;
+function countBuild() { const ns = shuf([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]).slice(0, 6); CQ = ns.map(n => ({ n, k: KINDS[Math.random() * KINDS.length | 0] })); cq = 0; countShow(); }
+function countShow() {
+  const q = CQ[cq]; tally = 0;
+  $("#qtext").textContent = `Combien ${q.k[1]} ?`; $("#qround").textContent = `${cq + 1} / ${CQ.length}`;
+  $("#cnt").innerHTML = Array.from({ length: q.n }, () => `<button aria-label="compter">${spr(q.k[0])}</button>`).join("");
+  let wrong = shuf([-3, -2, -1, 1, 2, 3].map(d => q.n + d).filter(v => v >= 11 && v <= 20)).slice(0, 2);
+  $("#opts").innerHTML = shuf([q.n, ...wrong]).map(v => `<button class="btn" data-v="${v}">${NW[v]}</button>`).join("");
+  $("#cmsg").textContent = "";
+}
+$("#cnt").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.classList.contains("t")) return; tally++; b.dataset.n = tally; b.classList.add("t"); beep(true); });
+$("#opts").addEventListener("click", e => {
+  const b = e.target.closest(".btn"); if (!b) return; const q = CQ[cq], v = +b.dataset.v;
+  if (v !== q.n) { b.classList.add("no"); beep(false); $("#cmsg").className = "msg no"; $("#cmsg").textContent = `${NW[v]} = ${v}. Count again!`; return; }
+  b.classList.add("ok"); beep(true); $("#cmsg").className = "msg"; $("#cmsg").textContent = `Oui ! ${NW[q.n]} (${q.n})`;
+  document.querySelectorAll("#opts .btn").forEach(x => x.disabled = true);
+  setTimeout(() => { cq++; if (cq < CQ.length) countShow(); else { finish(2, "Bravo !", "Tu sais compter jusqu'à vingt !", "boule"); countBuild(); } }, 1100);
+});
+
+// ── 4 · pronoun sleighs ──
+const CARDS = [
+  { p: ["renne"], t: "le renne", a: "il", why: "One boy word: le → il" }, { p: ["sapin"], t: "le sapin", a: "il", why: "le sapin → il" }, { p: ["pere"], t: "le Père Noël", a: "il", why: "He is a man: il" },
+  { p: ["boule"], t: "la boule", a: "elle", why: "One girl word: la → elle" }, { p: ["chaussette"], t: "la chaussette", a: "elle", why: "la chaussette → elle" }, { p: ["etoile"], t: "l'étoile", a: "elle", why: "l'étoile is a girl word → elle" },
+  { p: ["lutins", "lutins"], t: "les lutins", a: "ils", why: "More than one, boys → ils" }, { p: ["cadeaux", "cadeaux"], t: "les cadeaux", a: "ils", why: "les cadeaux → ils" },
+  { p: ["boule", "boule"], t: "les boules", a: "elles", why: "More than one, all girl words → elles" }, { p: ["etoile", "etoile"], t: "les étoiles", a: "elles", why: "les étoiles → elles" },
+  { p: ["lutins"], t: "Tom", a: "il", why: "Tom is a boy: il" }, { p: ["lutins"], g: 1, t: "Léa", a: "elle", why: "Léa is a girl: elle" },
+  { p: ["lutins", "lutins"], g: 2, t: "Tom et Léa", a: "ils", why: "A boy and a girl together: ils" }, { p: ["lutins", "lutins"], g: 3, t: "Léa et Zoé", a: "elles", why: "Two girls: elles" },
+  { p: ["lutins"], bubble: "« ___ suis Pip ! »", t: "Pip talks about himself", a: "je", opts: ["je", "tu", "il", "elle"], why: "Talking about yourself: je (I)" },
+  { p: ["lutins"], bubble: "« ___ es mon ami ! »", t: "Pip talks to his friend", a: "tu", opts: ["je", "tu", "il", "elle"], why: "Talking to a friend: tu (you)" }];
+const PEN = { je: "I", tu: "you", il: "he / it", elle: "she / it", ils: "they", elles: "they (girls)" };
+let PQ = [], pq = 0, pok = 0, plock = false;
+function pronBuild() { const bubbles = CARDS.filter(c => c.bubble), rest = shuf(CARDS.filter(c => !c.bubble)).slice(0, 8); PQ = shuf([...rest, ...bubbles]); pq = 0; pok = 0; pronShow(); }
+function pronShow() {
+  plock = false; const c = PQ[pq];
+  const pics = c.p.map((k, i) => spr(k, (c.g === 1 || c.g === 3 || (c.g === 2 && i === 1)) ? GIRL : {})).join("");
+  $("#pcard").innerHTML = `<div class="card"><div class="pics">${pics}</div>${c.bubble ? `<div class="bubble">${c.bubble}</div><span style="font-size:22px">${c.t}</span>` : `<b>${c.t}</b>`}</div>`;
+  $("#sleighs").innerHTML = (c.opts || ["il", "elle", "ils", "elles"]).map(o => `<button class="sleigh" data-o="${o}">${spr("traineau")}<b>${o}</b><small>${PEN[o]}</small></button>`).join("");
+  $("#pscore").innerHTML = PQ.map((_, i) => `<i class="${i < pok ? "on" : ""}"></i>`).join("");
+  $("#pmsg").textContent = "";
+}
+$("#sleighs").addEventListener("click", e => {
+  const b = e.target.closest(".sleigh"); if (!b || plock) return; const c = PQ[pq];
+  if (b.dataset.o !== c.a) { b.classList.add("no"); beep(false); $("#pmsg").className = "msg no"; $("#pmsg").textContent = `Pas ${b.dataset.o}. Try again!`; return; }
+  plock = true; b.classList.add("ok"); beep(true); pok++; $("#pmsg").className = "msg"; $("#pmsg").textContent = `Oui ! ${c.why}`;
+  $("#pscore").innerHTML = PQ.map((_, i) => `<i class="${i < pok ? "on" : ""}"></i>`).join("");
+  setTimeout(() => { pq++; if (pq < PQ.length) pronShow(); else { finish(3, "Bravo !", "Les traîneaux sont prêts !", "traineau"); pronBuild(); } }, 1300);
+});
+
+dotsBuild(); calBuild(); countBuild(); pronBuild();
+show({ "#calendrier": 1, "#compte": 2, "#pronoms": 3 }[location.hash] || 0);
+}
+</script>
+</body>
+</html>
